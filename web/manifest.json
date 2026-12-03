@@ -1,0 +1,35 @@
+{
+    "name": "寶貝學習樂園",
+    "short_name": "寶貝學習樂園",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#90CAF9",
+    "theme_color": "#90CAF9",
+    "description": "專為 3–6 歲幼兒設計的中文學習遊戲，全語音引導。",
+    "orientation": "landscape",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

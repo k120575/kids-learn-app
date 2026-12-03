@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'sync_models.dart';
 
@@ -20,6 +22,9 @@ class AppDb {
   bool get ready => _db != null;
 
   Future<void> init() async {
+    // 網頁版：sqflite 沒有內建 Web 實作，改用 wasm 版 SQLite（資料存在瀏覽器 IndexedDB）。
+    // 需要 web/sqlite3.wasm 與 web/sqflite_sw.js（`dart run sqflite_common_ffi_web:setup` 產生）。
+    if (kIsWeb) databaseFactory = databaseFactoryFfiWeb;
     final String dir = await getDatabasesPath();
     _db = await openDatabase(
       p.join(dir, 'kids_learn.db'),

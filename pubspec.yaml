@@ -48,6 +48,7 @@ dependencies:
   googleapis: ^14.0.0
   googleapis_auth: ^2.0.0
   http: ^1.2.0
+  sqflite_common_ffi_web: ^1.2.2
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +73,14 @@ flutter_launcher_icons:
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
+
+# 網頁版用的 sqflite_common_ffi_web 會帶進 package:sqlite3，它預設會替 Android
+# 編一份原生 libsqlite3.so 包進 APK（每個 ABI 約 1.6 MB）。Android 走的是 sqflite
+# 外掛、網頁走 wasm，都用不到那份原生庫——設成 system 就不會打包進去。
+hooks:
+  user_defines:
+    sqlite3:
+      source: system
 
 # The following section is specific to Flutter packages.
 flutter:

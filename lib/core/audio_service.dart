@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -100,7 +101,9 @@ class AudioService with WidgetsBindingObserver {
       await _tts.awaitSpeakCompletion(false);
     } catch (_) {}
     // 依設定啟動背景音樂。
-    if (ProgressStore.instance.musicEnabled) {
+    // 網頁版不在這裡啟動：瀏覽器在第一次點擊前不會載入音檔，play() 會一直等不到
+    // 「準備完成」而卡住整個啟動流程（白畫面）。改由 onFirstUserGesture() 啟動。
+    if (ProgressStore.instance.musicEnabled && !kIsWeb) {
       await startBgm();
     }
   }
@@ -139,7 +142,11 @@ class AudioService with WidgetsBindingObserver {
     }
   }
 
-  bool get _enabled => ProgressStore.instance.soundEnabled;
+  /// 網頁版在第一次點擊前一律不出聲：此時 play() 等不到音檔載入，
+  /// 呼叫端若 await 它會整段流程卡住。點擊後（[onFirstUserGesture]）才放行。
+  bool get _webLocked => kIsWeb && !_webGestureSeen;
+
+  bool get _enabled => ProgressStore.instance.soundEnabled && !_webLocked;
 
   String _key(String text) =>
       md5.convert(utf8.encode(text)).toString().substring(0, 16);
@@ -160,6 +167,17 @@ class AudioService with WidgetsBindingObserver {
     } catch (_) {
       _bgmPlaying = false; // 缺檔：保持安靜，不影響其他功能
     }
+  }
+
+  bool _webGestureSeen = false;
+
+  /// 網頁版專用：瀏覽器在「使用者第一次點擊」之前會擋掉所有自動播放，
+  /// 所以 init() 裡啟動的背景音樂在網頁上是無聲的。第一次點擊時由 App 根部呼叫這裡，
+  /// 重新啟動背景音樂。其他平台不受此限制，直接略過。
+  void onFirstUserGesture() {
+    if (!kIsWeb || _webGestureSeen) return;
+    _webGestureSeen = true;
+    startBgm().catchError((Object _) {});
   }
 
   Future<void> stopBgm() async {

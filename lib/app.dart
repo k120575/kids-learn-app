@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'core/audio_service.dart';
 import 'core/nav.dart';
 import 'core/theme.dart';
 import 'screens/home_age_select.dart';
@@ -17,10 +18,15 @@ class KidsLearnApp extends StatelessWidget {
       // 系統字型放大最多吃到 1.3x：UI 已用 context.s 依螢幕縮放，
       // 更大的字型倍率會把固定尺寸卡片內的文字撐爆（溢繪/破版）。
       builder: (BuildContext context, Widget? child) =>
-          MediaQuery.withClampedTextScaling(
-            minScaleFactor: 1.0,
-            maxScaleFactor: 1.3,
-            child: child!,
+          // 網頁版：第一次點擊才解得開瀏覽器的自動播放限制（其他平台此呼叫為 no-op）。
+          Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => AudioService.instance.onFirstUserGesture(),
+            child: MediaQuery.withClampedTextScaling(
+              minScaleFactor: 1.0,
+              maxScaleFactor: 1.3,
+              child: child!,
+            ),
           ),
       home: const HomeAgeSelectScreen(),
     );

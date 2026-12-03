@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+
 import '../models/profile.dart';
 import 'db.dart';
 import 'stickers.dart';
@@ -56,8 +58,10 @@ class ProgressStore {
       _active = s['active_profile'] ?? AppDb.kDefaultProfile;
       await _reloadProfiles();
       await _loadActiveData();
-    } catch (_) {
+    } catch (e) {
       // 測試/無平台 → 純記憶體
+      // 網頁版若走到這裡＝進度不會保存（缺 sqlite3.wasm / sqflite_sw.js 等），要看得到原因。
+      if (kIsWeb) debugPrint('[ProgressStore] 網頁版資料庫初始化失敗，改用純記憶體：$e');
     }
   }
 
