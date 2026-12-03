@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import 'backend/hybrid_purchase_gateway.dart';
 import 'entitlement_service.dart';
 
 /// 真正的 Google Play Billing 付費解鎖閘道（換掉 [StubGateway]）。
@@ -18,7 +19,7 @@ import 'entitlement_service.dart';
 ///   2. 設定 License testing 帳號，才能用測試卡免費跑購買 / 還原流程。
 ///   3. App 必須從 **Play 軌道**（內部 / 封閉測試以上）安裝；本機 sideload 的 debug APK 買不動
 ///      （isAvailable() 可能為 true，但 queryProductDetails 找不到商品 → buy 回 unavailable）。
-class PlayBillingGateway implements PurchaseGateway {
+class PlayBillingGateway implements PurchaseGateway, PlayTokenSource {
   PlayBillingGateway();
 
   final InAppPurchase _iap = InAppPurchase.instance;
@@ -26,6 +27,12 @@ class PlayBillingGateway implements PurchaseGateway {
 
   /// 本 session 內從 purchaseStream 收集到、已驗證擁有的 SKU。
   final Set<String> _owned = <String>{};
+
+  /// 各商品的 Play 購買憑證（送自家後端認領用，讓同帳號的網頁版也解鎖）。
+  final Map<String, String> _tokens = <String, String>{};
+
+  @override
+  String? purchaseTokenFor(String sku) => _tokens[sku];
 
   /// purchaseStream 在還原等待窗內出錯的旗標：此時「沒收到擁有事件」不可信，
   /// [queryOwned] 必須以失敗（丟例外）收場，避免把暫時性錯誤當成「沒買過」。
@@ -63,6 +70,8 @@ class PlayBillingGateway implements PurchaseGateway {
         case PurchaseStatus.restored:
           if (await _verify(p)) {
             _owned.add(p.productID);
+            final String token = p.verificationData.serverVerificationData;
+            if (token.isNotEmpty) _tokens[p.productID] = token;
             _resolveBuy(p.productID, PurchaseResult.purchased);
           } else {
             _resolveBuy(p.productID, PurchaseResult.error);

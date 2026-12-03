@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../backend_setup.dart';
 import '../core/entitlement_service.dart';
 import '../core/responsive.dart';
 import '../core/theme.dart';
@@ -51,6 +53,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   Future<void> _restore() async {
     setState(() => _busy = true);
+    // 網頁版的購買掛在帳號上：沒登入就查不到，先請家長登入。
+    if (kIsWeb) await ensureAccountLogin();
     final bool ok = await EntitlementService.instance.restore();
     if (!mounted) return;
     setState(() => _busy = false);

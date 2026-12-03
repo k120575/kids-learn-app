@@ -49,6 +49,8 @@ dependencies:
   googleapis_auth: ^2.0.0
   http: ^1.2.0
   sqflite_common_ffi_web: ^1.2.2
+  # 網頁版導頁（Google 登入、綠界付款表單）用的瀏覽器 API；只在 web 實作檔 import。
+  web: ^1.1.0
 
 dev_dependencies:
   flutter_test:

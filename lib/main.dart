@@ -5,12 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app.dart';
-import 'content/access_policy.dart';
+import 'backend_setup.dart';
 import 'core/audio_service.dart';
 import 'core/entitlement_service.dart';
-import 'core/play_billing_gateway.dart';
 import 'core/progress_store.dart';
-import 'core/drive_cloud_gateway.dart';
 import 'core/screen_time.dart';
 import 'core/sync_service.dart';
 
@@ -29,19 +27,11 @@ Future<void> main() async {
 
   await ProgressStore.instance.init();
   await ProgressStore.instance.dailyCheckIn(); // 連續天數 + 每日獎勵星星
-  // 付費解鎖：旗標開時接上真實 Play Billing 閘道（否則維持骨架，不碰金流）。
-  // 網頁版沒有 Play Billing（in_app_purchase 不支援 Web）：先維持骨架閘道，
-  // 之後換成自家後端＋綠界的閘道。
-  if (kPaywallEnabled && !kIsWeb) {
-    EntitlementService.useGateway(PlayBillingGateway());
-  }
-  await EntitlementService.instance.init();
-  // 跨裝置同步：旗標開時接上真實 Drive 閘道（否則維持骨架，不連網）。
-  // 網頁版不走 Drive（之後改存自家後端），先維持骨架閘道。
-  if (kSyncFeatureEnabled && !kIsWeb) {
-    SyncService.useGateway(DriveCloudGateway());
-  }
-  await SyncService.instance.init();
+  // 依平台接上付費與同步的閘道（網頁：自家後端＋綠界；Android：Play Billing／Drive，
+  // 有設 BACKEND_URL 時再與後端帳號互通）。細節見 backend_setup.dart。
+  setupGateways();
+  await EntitlementService.instance.init(); // 讀快取 + 對帳（失敗不阻擋）
+  await SyncService.instance.init(); // 載入設定 + device_id
   if (kSyncFeatureEnabled && SyncService.instance.enabled) {
     // 背景拉取，不阻擋進首頁（失敗靜默降級為純本機）。
     unawaited(SyncService.instance.syncNow());
@@ -50,4 +40,5 @@ Future<void> main() async {
   ScreenTimeManager.instance.start();
 
   runApp(const KidsLearnApp());
+  handleWebReturn(); // 網頁版：處理從 Google 登入／綠界付款回來的提示
 }

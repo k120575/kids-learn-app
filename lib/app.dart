@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'core/audio_service.dart';
 import 'core/nav.dart';
 import 'core/theme.dart';
 import 'screens/home_age_select.dart';
+import 'screens/web_start_gate.dart';
 
 class KidsLearnApp extends StatelessWidget {
   const KidsLearnApp({super.key});
@@ -28,7 +30,8 @@ class KidsLearnApp extends StatelessWidget {
               child: child!,
             ),
           ),
-      home: const HomeAgeSelectScreen(),
+      // 網頁版先過「開始玩」畫面取得第一次點擊，首頁的歡迎語音才播得出來。
+      home: kIsWeb ? const WebStartGate() : const HomeAgeSelectScreen(),
     );
   }
 }

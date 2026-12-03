@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../content/access_policy.dart';
 import '../core/audio_service.dart';
+import '../core/backend/backend_client.dart';
 import '../core/entitlement_service.dart';
 import '../core/progress_store.dart';
 import '../core/responsive.dart';
@@ -297,7 +298,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             size: context.s(32),
           ),
           title: Text('雲端同步', style: TextStyle(fontSize: context.s(20))),
-          subtitle: const Text('換手機 / 平板也能接續進度（用家長 Google 帳號）'),
+          subtitle: Text(
+            BackendClient.instance.configured
+                ? '換手機／平板／電腦也能接續進度（用家長帳號登入）'
+                : '換手機 / 平板也能接續進度（用家長 Google 帳號）',
+          ),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: _enableSync,
         ),
@@ -348,6 +353,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
+          // 帳號是我們自己的後端管的才有這顆（Drive 同步用的是家長自己的 Google 雲端硬碟）。
+          if (BackendClient.instance.configured)
+            Padding(
+              padding: EdgeInsets.only(bottom: context.s(8)),
+              child: TextButton(
+                onPressed: _deleteAccount,
+                child: const Text(
+                  '刪除帳號與雲端資料',
+                  style: TextStyle(color: Colors.red),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -419,6 +436,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
     }
+  }
+
+  /// 刪除帳號：後端上的帳號、雲端進度、解鎖權益全部刪除（無法復原）；本機進度保留。
+  Future<void> _deleteAccount() async {
+    final bool? yes = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('刪除帳號？'),
+        content: const Text(
+          '帳號、雲端上的進度備份都會永久刪除，無法復原。\n'
+          '用這個帳號在網頁買的完整版也會一併失效。\n'
+          '這台裝置上的進度會保留。',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('永久刪除', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (!(yes ?? false)) return;
+    bool ok = true;
+    try {
+      await BackendClient.instance.deleteAccount();
+    } catch (_) {
+      ok = false;
+    }
+    if (ok) {
+      await SyncService.instance.disable();
+      await EntitlementService.instance.restore(); // 權益跟著帳號走：重新對帳
+    }
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(content: Text(ok ? '帳號已刪除' : '刪除失敗，請連網後再試一次')),
+      );
   }
 
   static String _fmtTime(int epochMs) {

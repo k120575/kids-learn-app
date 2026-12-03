@@ -1,0 +1,19 @@
+# 本地開發用機密：複製成 .dev.vars（已 gitignore，不可進版控）。
+
+# 綠界「公開測試商店」值（官方文件公開的測試金鑰）；不設 ECPAY_ENV＝打測試站 payment-stage。
+ECPAY_MERCHANT_ID=3002607
+ECPAY_HASH_KEY=pwFHCqoQZGmho4w6
+ECPAY_HASH_IV=EkRm7iFT261dpevs
+# 退款查詢用的「商家檢查碼」（綠界廠商後台 → 信用卡收單 → 信用卡授權資訊）。沒設＝只能走手動撤銷。
+# ECPAY_CREDIT_CHECK_CODE=
+
+# Google 登入（Web 類型 OAuth client 的 secret）
+# GOOGLE_CLIENT_SECRET=
+
+# 寄驗證碼（Resend）。沒設時信寄不出去；本地可開 DEV_SHOW_CODE=1 讓 API 直接回傳驗證碼。
+# RESEND_API_KEY=
+# MAIL_FROM=
+DEV_SHOW_CODE=1
+
+# Google Play 購買驗證（服務帳戶 JSON 整段貼成一行）
+# PLAY_SERVICE_ACCOUNT_JSON=

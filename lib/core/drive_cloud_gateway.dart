@@ -29,16 +29,32 @@ class DriveCloudGateway implements CloudGateway {
   static const List<String> _scopes = <String>[kDriveAppDataScope];
 
   GoogleSignInAccount? _account;
-  bool _initialized = false;
 
-  /// google_sign_in v7 的 initialize() 只能呼叫一次。第一次用到時才初始化。
-  Future<void> _ensureInit() async {
+  /// google_sign_in v7 的 initialize() 整個 App 只能呼叫一次，所以用 static 旗標：
+  /// Drive 同步與「用 Google 帳號登入自家後端」（[obtainGoogleIdToken]）共用同一次初始化。
+  static bool _initialized = false;
+
+  static Future<void> _ensureInit() async {
     if (_initialized) return;
     await GoogleSignIn.instance.initialize(
       // 沒用 google-services.json，必須提供 Web OAuth client ID。見類別註解。
       serverClientId: kGoogleServerClientId.isEmpty ? null : kGoogleServerClientId,
     );
     _initialized = true;
+  }
+
+  /// 讓家長選 Google 帳號，回傳可交給自家後端驗證的 ID token（對象＝[kGoogleServerClientId]）。
+  /// 取消或失敗回 null。只要求基本身分，不要求 Drive 權限。
+  static Future<String?> obtainGoogleIdToken() async {
+    try {
+      await _ensureInit();
+      if (!GoogleSignIn.instance.supportsAuthenticate()) return null;
+      final GoogleSignInAccount account =
+          await GoogleSignIn.instance.authenticate();
+      return account.authentication.idToken;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// 嘗試以最小互動恢復先前的登入（背景同步用；不會跳帳號選擇 UI）。
