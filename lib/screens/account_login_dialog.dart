@@ -87,23 +87,28 @@ class _AccountLoginDialogState extends State<_AccountLoginDialog> {
         await widget.client.login(_mail, _password.text);
         if (mounted) Navigator.of(context).pop(true);
       case _Mode.register:
-        final int minutes = await widget.client.emailStart(_mail, _password.text);
+        final ({int minutes, String? devCode}) r = await widget.client
+            .emailStart(_mail, _password.text);
         if (mounted) {
           setState(() {
             _mode = _Mode.registerCode;
-            _info = '驗證碼已寄到 $_mail，請在 $minutes 分鐘內輸入';
+            _info = r.devCode != null
+                ? '【本機測試】沒有真的寄信，驗證碼是 ${r.devCode}'
+                : '驗證碼已寄到 $_mail，請在 ${r.minutes} 分鐘內輸入';
           });
         }
       case _Mode.registerCode:
         await widget.client.emailVerify(_mail, _code.text.trim());
         if (mounted) Navigator.of(context).pop(true);
       case _Mode.forgot:
-        await widget.client.forgot(_mail);
+        final String? devCode = await widget.client.forgot(_mail);
         if (mounted) {
           setState(() {
             _mode = _Mode.forgotCode;
             _password.clear();
-            _info = '若這個 Email 有帳號，驗證碼已寄出';
+            _info = devCode != null
+                ? '【本機測試】沒有真的寄信，驗證碼是 $devCode'
+                : '若這個 Email 有帳號，驗證碼已寄出';
           });
         }
       case _Mode.forgotCode:

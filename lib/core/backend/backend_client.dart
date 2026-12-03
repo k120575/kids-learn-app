@@ -180,14 +180,21 @@ class BackendClient {
     );
   }
 
-  /// Email 註冊第一步：寄驗證碼。回傳驗證碼有效分鐘數。
-  Future<int> emailStart(String email, String password) async {
+  /// Email 註冊第一步：寄驗證碼。回傳驗證碼有效分鐘數；
+  /// devCode 只有本機測試後端（DEV_SHOW_CODE=1，不真的寄信）才會有值。
+  Future<({int minutes, String? devCode})> emailStart(
+    String email,
+    String password,
+  ) async {
     final Map<String, Object?> d = await _send(
       'POST',
       '/api/auth/email/start',
       body: <String, Object?>{'email': email, 'password': password},
     );
-    return (d['minutes'] as num?)?.toInt() ?? 10;
+    return (
+      minutes: (d['minutes'] as num?)?.toInt() ?? 10,
+      devCode: d['devCode'] as String?,
+    );
   }
 
   /// Email 註冊第二步：驗證碼正確即建立帳號並登入。
@@ -208,12 +215,14 @@ class BackendClient {
   );
 
   /// 忘記密碼：寄重設驗證碼（不論帳號是否存在都回成功）。
-  Future<void> forgot(String email) async {
-    await _send(
+  /// 回傳值只有本機測試後端才有（見 [emailStart] 的 devCode）。
+  Future<String?> forgot(String email) async {
+    final Map<String, Object?> d = await _send(
       'POST',
       '/api/auth/forgot',
       body: <String, Object?>{'email': email},
     );
+    return d['devCode'] as String?;
   }
 
   Future<void> resetPassword(String email, String code, String password) async =>
