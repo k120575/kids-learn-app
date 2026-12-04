@@ -408,7 +408,12 @@ export async function handleGoogleCallback(request: Request, env: Env): Promise<
       grant_type: 'authorization_code',
     }),
   })
-  if (!tokenRes.ok) return fail('token')
+  if (!tokenRes.ok) {
+    // 只記 Google 回的錯誤代碼（invalid_client＝secret 不對；invalid_grant＝code 過期/重複使用），不記任何機密
+    const err = await tokenRes.json().catch(() => null) as { error?: string } | null
+    console.error('[auth] Google token 交換失敗', { status: tokenRes.status, error: err?.error })
+    return fail('token')
+  }
   const tokenData = await tokenRes.json() as { id_token?: string }
   // id_token 是直接向 Google token 端點（TLS）換得，依官方指引可直接解 payload 不必驗簽
   const claims = tokenData.id_token ? decodeJwtPayload(tokenData.id_token) : null

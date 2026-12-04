@@ -148,6 +148,15 @@ class AudioService with WidgetsBindingObserver {
 
   bool get _enabled => ProgressStore.instance.soundEnabled && !_webLocked;
 
+  /// 音檔來源。網頁版一律走網址（UrlSource）而不是 AssetSource：
+  /// audioplayers 6.7.0 的 AudioCache.load 在「同一個音檔第二次播放」時會呼叫
+  /// dart:io 的 File.existsSync()（沒有 kIsWeb 判斷），在瀏覽器丟出
+  /// `Unsupported operation: _Namespace` → 任何聲音在網頁上都只能播一次
+  /// （切回頁籤後背景音樂回不來、重複的語音/音效全部靜音）。
+  /// 走網址就完全不經過 AudioCache；瀏覽器自己會快取檔案。
+  Source _asset(String path) =>
+      kIsWeb ? UrlSource('assets/assets/$path') : AssetSource(path);
+
   String _key(String text) =>
       md5.convert(utf8.encode(text)).toString().substring(0, 16);
 
@@ -162,7 +171,7 @@ class AudioService with WidgetsBindingObserver {
     if (!ProgressStore.instance.musicEnabled) return;
     try {
       await _bgm.setReleaseMode(ReleaseMode.loop);
-      await _bgm.play(AssetSource('music/bgm.mp3'), volume: _targetBgmVolume());
+      await _bgm.play(_asset('music/bgm.mp3'), volume: _targetBgmVolume());
       _bgmPlaying = true;
     } catch (_) {
       _bgmPlaying = false; // 缺檔：保持安靜，不影響其他功能
@@ -252,7 +261,7 @@ class AudioService with WidgetsBindingObserver {
     _openVoiceGate(); // 同步開閘：保證緊接著（甚至下一個 frame）的 waitUntilVoiceIdle 等得到
     try {
       await _voice.stop();
-      await _voice.play(AssetSource('voice/$key.mp3'));
+      await _voice.play(_asset('voice/$key.mp3'));
     } catch (_) {
       _closeVoiceGate();
     }
@@ -303,7 +312,7 @@ class AudioService with WidgetsBindingObserver {
     _openVoiceGate();
     try {
       await _voice.stop();
-      await _voice.play(AssetSource('voice/$key.mp3'));
+      await _voice.play(_asset('voice/$key.mp3'));
       await _voice.onPlayerComplete.first.timeout(
         const Duration(seconds: 3),
         onTimeout: () {},
@@ -331,7 +340,7 @@ class AudioService with WidgetsBindingObserver {
     _openVoiceGate();
     try {
       await _voice.stop();
-      await _voice.setSource(AssetSource('voice/$key.mp3'));
+      await _voice.setSource(_asset('voice/$key.mp3'));
       final Duration? d = await _voice.getDuration();
       await _voice.resume();
       // 取不到長度時用保守的 2.8s 後備（最長提示語約 2.7s），避免鼓聲疊到語音。
@@ -348,7 +357,7 @@ class AudioService with WidgetsBindingObserver {
     if (!_enabled) return false;
     try {
       await pl.stop();
-      await pl.play(AssetSource('sfx/$file'));
+      await pl.play(_asset('sfx/$file'));
       return true;
     } catch (_) {
       return false;
@@ -370,7 +379,7 @@ class AudioService with WidgetsBindingObserver {
     await waitUntilVoiceIdle(); // 先讓關卡名稱/上一句語音念完，避免重疊
     try {
       await _sfx.stop();
-      await _sfx.setSource(AssetSource('sfx/$file'));
+      await _sfx.setSource(_asset('sfx/$file'));
       final Duration? d = await _sfx.getDuration();
       await _sfx.resume();
       await Future<void>.delayed(
