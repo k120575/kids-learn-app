@@ -42,7 +42,7 @@ ROWS = [
     ("扁平繪本（沿用現有關卡風）",
      [("compare/flat_penguin", "小企鵝"), ("compare/flat_apple", "蘋果"),
       ("compare/flat_icon_language", "語文"), ("compare/flat_icon_music", "音樂")],
-     "../../assets/images/park_bg.png", "現有遊樂園背景"),
+     "../../assets/images/park_bg.webp", "現有遊樂園背景"),
     ("黏土 3D",
      [("compare/clay_penguin", "小企鵝"), ("clay/item_apple", "蘋果"),
       ("clay/icon_language", "語文"), ("clay/icon_music", "音樂")],
@@ -63,7 +63,7 @@ def write_html():
             f'<figure class="bg"><img src="{bg}" alt="{bg_label}">'
             f'<figcaption>{bg_label}</figcaption></figure></section>')
     existing = "".join(
-        f'<figure><img src="../../assets/images/{n}.png" alt="{n}"></figure>' for n in EXISTING)
+        f'<figure><img src="../../assets/images/{n}.webp" alt="{n}"></figure>' for n in EXISTING)
     html = f"""<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

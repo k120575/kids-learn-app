@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/emoji_art.dart';
 import '../models/profile.dart';
+import '../core/widgets/tap_area.dart';
 
 const List<String> kProfileEmojis = <String>[
   '🐧',
@@ -92,7 +93,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                             itemBuilder: (BuildContext _, int i) {
                               final String e = kProfileEmojis[i];
                               final bool sel = e == emoji;
-                              return GestureDetector(
+                              return TapArea(
                                 onTap: () => setLocal(() => emoji = e),
                                 child: Container(
                                   width: context.s(56),

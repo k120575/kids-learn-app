@@ -11,6 +11,7 @@ import '../core/responsive.dart';
 import '../core/theme.dart';
 import '../core/widgets/emoji_art.dart';
 import '../core/widgets/game_scaffold.dart';
+import '../core/widgets/tap_area.dart';
 
 class _Pad {
   const _Pad(this.sfx, this.emoji, this.color);
@@ -198,7 +199,7 @@ class _SoundMemoryGameState extends State<SoundMemoryGame> {
             children: List<Widget>.generate(_pads.length, (int idx) {
               final _Pad pad = _pads[idx];
               final bool on = _active == idx;
-              return GestureDetector(
+              return TapArea(
                 onTap: () => _tap(idx),
                 child: AnimatedScale(
                   scale: on ? 1.15 : 1.0,

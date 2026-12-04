@@ -12,6 +12,7 @@ import '../core/widgets/celebration.dart';
 import '../core/widgets/fit_box.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 比大小：顯示幾個數字，點出「最大的」。
 class NumberCompareGame extends StatefulWidget {
@@ -162,7 +163,7 @@ class _NumberCompareGameState extends State<NumberCompareGame> {
                     final bool hint = !win && v == _ans && _wrongCount >= 3;
                     return Shaker(
                       trigger: _wrong[idx] ?? 0,
-                      child: GestureDetector(
+                      child: TapArea(
                         onTap: () => _onTap(v, idx),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 180),

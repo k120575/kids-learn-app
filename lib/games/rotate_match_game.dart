@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import '../core/widgets/celebration.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 轉轉看（5-6 空間）：上方一個圖形，下方四個。其中一個「轉一轉就會變成一樣」，
 /// 其餘是鏡像（翻面，怎麼轉都不會一樣）。點出能旋轉吻合的那個。
@@ -313,7 +314,7 @@ class _RotateMatchGameState extends State<RotateMatchGame> {
                       final bool win = _success && idx == _correct;
                       return Shaker(
                         trigger: _wrong[idx] ?? 0,
-                        child: GestureDetector(
+                        child: TapArea(
                           onTap: () => _onTap(idx),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),

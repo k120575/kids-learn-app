@@ -13,6 +13,7 @@ import '../core/widgets/celebration.dart';
 import '../core/widgets/fit_box.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 class CountRound {
   const CountRound({required this.emoji, required this.count});
@@ -269,7 +270,7 @@ class _NumberTile extends StatelessWidget {
     final Color border = correct
         ? const Color(0xFF4CAF50)
         : (ruledOut ? Colors.grey.shade400 : const Color(0xFFFFC107));
-    return GestureDetector(
+    return TapArea(
       onTap: ruledOut ? null : onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

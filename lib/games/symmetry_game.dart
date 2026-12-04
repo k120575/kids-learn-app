@@ -11,6 +11,7 @@ import '../core/theme.dart';
 import '../core/widgets/celebration.dart';
 import '../core/widgets/fit_box.dart';
 import '../core/widgets/game_scaffold.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 對稱鏡像（5-6）：左半邊有一個魔法圖案，沿著中間的鏡子把右半邊「對稱地」補出來。
 /// 點右側格子可填上／取消。右半邊和左半邊的鏡像完全一致就過關。
@@ -272,7 +273,7 @@ class _Cell extends StatelessWidget {
     final Color fill = given
         ? const Color(0xFF7C4DFF) // 題目：紫
         : const Color(0xFF4CAF50); // 玩家：綠
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),

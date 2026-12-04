@@ -2,7 +2,7 @@ import '../models/age_band.dart';
 import '../models/domain.dart';
 
 /// 一個領域在主題世界裡的「站點」包裝（遊樂設施 / 星球）。
-/// [image] 為 `assets/images/{image}.png` 的檔名鍵（童書插畫入口圖）；
+/// [image] 為 `assets/images/{image}.webp` 的檔名鍵（童書插畫入口圖）；
 /// 缺圖時 UI 退回顯示 [emoji]。
 class Station {
   const Station(this.name, this.emoji, [this.image]);
@@ -28,7 +28,7 @@ class WorldTheme {
   final String greeting; // 進地圖時企企說的話
   final Map<Domain, Station> stations;
 
-  /// 場景背景圖鍵（`assets/images/{bg}.png`）。
+  /// 場景背景圖鍵（`assets/images/{bg}.webp`）。
   final String? bg;
 
   Station stationFor(Domain d) => stations[d] ?? Station(d.label, d.emoji);

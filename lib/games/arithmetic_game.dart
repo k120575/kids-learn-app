@@ -11,6 +11,7 @@ import '../core/theme.dart';
 import '../core/widgets/celebration.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 class _Q {
   _Q(this.a, this.b, this.add, this.answer, this.options);
@@ -238,7 +239,7 @@ class _NumTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),

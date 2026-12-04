@@ -12,6 +12,7 @@ import '../core/widgets/celebration.dart';
 import '../core/widgets/fit_box.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 找一樣（3-4 動腦）：上方出現一個目標圖，從下排選出「一模一樣」的那個。
 ///
@@ -229,7 +230,7 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

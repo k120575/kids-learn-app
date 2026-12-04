@@ -11,6 +11,7 @@ import '../core/theme.dart';
 import '../core/widgets/emoji_art.dart';
 import '../core/widgets/fit_box.dart';
 import '../core/widgets/game_scaffold.dart';
+import '../core/widgets/tap_area.dart';
 
 class _Card {
   _Card(this.emoji);
@@ -224,7 +225,7 @@ class _MemoryGameState extends State<MemoryGame> {
   Widget _buildCard(BuildContext context, int i, double cell) {
     final _Card c = _cards[i];
     final bool shown = c.up || c.matched;
-    return GestureDetector(
+    return TapArea(
       onTap: () => _tap(i),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),

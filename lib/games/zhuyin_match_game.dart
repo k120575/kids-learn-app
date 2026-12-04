@@ -11,6 +11,7 @@ import '../core/theme.dart';
 import '../core/widgets/celebration.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 class _Card {
   _Card(this.display, this.sound);
@@ -234,7 +235,7 @@ class _ZhuyinMatchGameState extends State<ZhuyinMatchGame> {
                     : Colors.grey.shade300));
     return Shaker(
       trigger: wrong ? _shake : 0,
-      child: GestureDetector(
+      child: TapArea(
         onTap: () => _tap(i),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),

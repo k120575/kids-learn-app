@@ -139,7 +139,9 @@ def main():
     os.makedirs(RAW, exist_ok=True)
     done, fail = 0, []
     for name, kind, prompt in ASSETS:
-        final = os.path.join(OUT, name + ".png")
+        # 成品一律 WebP（程式讀 assets/images/{name}.webp）：同畫質約為 PNG 的 1/10，
+        # 網頁版每張圖都要下載，大小直接影響換頁速度。
+        final = os.path.join(OUT, name + ".webp")
         if os.path.exists(final) and not FORCE:
             print("skip", name)
             continue
@@ -156,7 +158,7 @@ def main():
             vf = "scale=1280:-1,crop=1280:720"
         else:
             vf = "scale=512:512:force_original_aspect_ratio=increase,crop=512:512"
-        subprocess.run([FFMPEG, "-y", "-i", rawp, "-vf", vf, final],
+        subprocess.run([FFMPEG, "-y", "-i", rawp, "-vf", vf, "-quality", "88", final],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         print("  saved", final, os.path.getsize(final), "bytes")
         done += 1

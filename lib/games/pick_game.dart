@@ -13,6 +13,7 @@ import '../core/widgets/celebration.dart';
 import '../core/widgets/fit_box.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 一個「聽提示→從選項中點出正解」的回合。
 class PickRound {
@@ -347,7 +348,7 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

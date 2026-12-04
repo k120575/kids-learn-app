@@ -5,6 +5,7 @@ import '../core/responsive.dart';
 import '../core/widgets/cloud_title.dart';
 import '../core/widgets/fit_box.dart';
 import 'home_age_select.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 網頁版的開始畫面（只有網頁版會用到）。
 ///
@@ -32,7 +33,7 @@ class _WebStartGateState extends State<WebStartGate> {
     if (_started) return const HomeAgeSelectScreen();
     return Scaffold(
       // 整個畫面點哪裡都算開始（小朋友不一定點得準按鈕）。
-      body: GestureDetector(
+      body: TapArea(
         behavior: HitTestBehavior.opaque,
         onTap: _start,
         child: SafeArea(

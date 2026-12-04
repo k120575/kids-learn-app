@@ -11,6 +11,7 @@ import '../core/widgets/emoji_art.dart';
 import '../core/widgets/celebration.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 找不同：左右兩格相同的圖案陣列，有 [numDiff] 處不一樣，要全部點出來。
 class SpotDifferenceGame extends StatefulWidget {
@@ -224,7 +225,7 @@ class _SpotDifferenceGameState extends State<SpotDifferenceGame> {
           children: List<Widget>.generate(widget.cols, (int c) {
             final int idx = r * widget.cols + c;
             final bool found = _found.contains(idx);
-            return GestureDetector(
+            return TapArea(
               onTap: () => _onTap(idx),
               child: Container(
                 width: context.s(84),

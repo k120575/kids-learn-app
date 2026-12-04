@@ -11,6 +11,7 @@ import '../core/widgets/emoji_art.dart';
 import '../core/widgets/celebration.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 接下去（3-4 動腦）：一列重複規律的圖案（火車車廂），最後一節是問號，
 /// 從下方選出「接下去」該接哪一個。
@@ -251,7 +252,7 @@ class _Option extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

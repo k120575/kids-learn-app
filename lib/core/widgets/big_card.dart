@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../responsive.dart';
 import '../theme.dart';
+import 'tap_area.dart';
 
 /// 大型可點卡片：上方大圖（插畫或 emoji），下方標題。按下有縮放回饋。
 class BigCard extends StatefulWidget {
@@ -49,7 +50,7 @@ class _BigCardState extends State<BigCard> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapArea(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapCancel: () => setState(() => _pressed = false),
       onTapUp: (_) => setState(() => _pressed = false),

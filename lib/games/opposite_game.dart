@@ -12,6 +12,7 @@ import '../core/widgets/celebration.dart';
 import '../core/widgets/fit_box.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 反義詞配對：顯示一個圖，從選項中選出「相反」的那個。
 class OppositeGame extends StatefulWidget {
@@ -181,7 +182,7 @@ class _OppositeGameState extends State<OppositeGame> {
                     final bool hint = !win && v == _answer && _wrongCount >= 3;
                     return Shaker(
                       trigger: _wrong[idx] ?? 0,
-                      child: GestureDetector(
+                      child: TapArea(
                         onTap: () => _onTap(v, idx),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 180),

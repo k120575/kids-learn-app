@@ -4,9 +4,17 @@
 # 之後一週內先用舊的同時在背景更新。程式本體（main.dart.js、index.html）維持預設，
 # 部署後使用者下次開啟就拿到新版。
 # 寫法注意：要先用「! Cache-Control」移除預設值，否則兩個值會被串在一起互相衝突。
-/assets/*
+# 只針對媒體檔（/assets/assets/ 底下）。/assets/ 根目錄的資源清單（AssetManifest、
+# FontManifest）要跟程式本體同步更新，維持預設。
+/assets/assets/*
   ! Cache-Control
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# 字型例外：重跑 subset（新增中文字／表情符號）後檔名不變，若被快取一天，
+# 新字會顯示成方框。維持每次確認（沒變時只是一個很小的 304）。
+/assets/assets/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
 
 /canvaskit/*
   ! Cache-Control

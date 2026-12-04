@@ -12,6 +12,7 @@ import '../models/age_band.dart';
 import '../models/domain.dart';
 import '../models/game_def.dart';
 import 'game_list.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 主題探索地圖：依年齡段套上沉浸式動畫背景（遊樂園 / 太空），
 /// 把領域包裝成「設施 / 星球」站點。玩過的站點亮燈顯示星數，全 3 星亮完成標記。
@@ -200,7 +201,7 @@ class _StationCard extends StatelessWidget {
     final double byWidth = MediaQuery.of(context).size.width / 6;
     double d = byScale < byWidth ? byScale : byWidth;
     if (maxD != null && maxD! < d) d = maxD!;
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -272,7 +273,7 @@ class _StationCard extends StatelessWidget {
     );
     if (station.image == null) return fallback;
     return Image.asset(
-      'assets/images/${station.image}.png',
+      'assets/images/${station.image}.webp',
       width: d,
       height: d,
       fit: BoxFit.cover,

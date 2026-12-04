@@ -10,6 +10,7 @@ import '../core/widgets/emoji_art.dart';
 import '../core/widgets/celebration.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 認國字（看圖選字，4-5）：上方一張圖，下方 3 個字。點字會念出讀音幫忙比對，
 /// 可以一直點、重複聽，選好再按「確定」才判對錯。
@@ -269,7 +270,7 @@ class _CharTile extends StatelessWidget {
         : (ruledOut
               ? Colors.grey.shade400
               : (selected ? const Color(0xFFFFC107) : Colors.grey.shade300));
-    return GestureDetector(
+    return TapArea(
       onTap: ruledOut ? null : onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

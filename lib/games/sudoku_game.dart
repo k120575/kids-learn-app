@@ -12,6 +12,7 @@ import '../core/widgets/emoji_art.dart';
 import '../core/widgets/celebration.dart';
 import '../core/widgets/fit_box.dart';
 import '../core/widgets/game_scaffold.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 數獨小將（5-6）：4×4 圖案數獨。每一行、每一列、每個 2×2 宮格裡，
 /// 四個魔法符號都只能出現一次。點空格選格子，再從下方選符號填入。
@@ -288,7 +289,7 @@ class _SudokuGameState extends State<SudokuGame> {
                   left: context.s(2),
                   top: context.s(2),
                 ),
-                child: GestureDetector(
+                child: TapArea(
                   onTap: () => _selectCell(r, c),
                   child: Container(
                     width: context.s(62),
@@ -329,7 +330,7 @@ class _SudokuGameState extends State<SudokuGame> {
       spacing: context.s(Sizes.gap),
       alignment: WrapAlignment.center,
       children: List<Widget>.generate(_symbols.length, (int s) {
-        return GestureDetector(
+        return TapArea(
           onTap: () => _placeSymbol(s),
           child: Container(
             width: context.s(64),

@@ -6,6 +6,7 @@ import '../core/parent_gate.dart';
 import '../core/progress_store.dart';
 import '../core/responsive.dart';
 import '../core/theme.dart';
+import '../core/web_warmup.dart';
 import '../core/widgets/big_card.dart';
 import '../core/widgets/cloud_title.dart';
 import '../core/widgets/home_background.dart';
@@ -19,6 +20,7 @@ import 'profiles_screen.dart';
 import 'settings_screen.dart';
 import '../core/widgets/emoji_art.dart';
 import 'trophy_screen.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 首頁：選擇年齡段，並可進入扭蛋機 / 收藏室 / 獎盃櫃。
 class HomeAgeSelectScreen extends StatefulWidget {
@@ -37,6 +39,7 @@ class _HomeAgeSelectScreenState extends State<HomeAgeSelectScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AudioService.instance.speak(_greeting);
       _showWelcomeBonus();
+      startWebWarmup(context); // 網頁版：背景預載後面畫面的圖片（其他平台不做事）
     });
   }
 
@@ -230,6 +233,35 @@ class _HomeAgeSelectScreenState extends State<HomeAgeSelectScreen> {
                 ),
               ),
               SizedBox(width: context.s(8)),
+              // 背景音樂開／關：音樂是常駐的，要能一鍵關掉；音量滑桿仍在設定頁。
+              // 不經家長鎖——只是開關音樂，小孩自己按也無妨。
+              Material(
+                key: const ValueKey<String>('home_music_toggle'),
+                color: Colors.white,
+                shape: const CircleBorder(),
+                elevation: 2,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () {
+                    AudioService.instance.tap();
+                    setState(() => store.musicEnabled = !store.musicEnabled);
+                    AudioService.instance.applyMusicSetting();
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.all(context.s(10)),
+                    child: Icon(
+                      store.musicEnabled
+                          ? Icons.music_note_rounded
+                          : Icons.music_off_rounded,
+                      size: context.s(26),
+                      color: store.musicEnabled
+                          ? const Color(0xFF42A5F5)
+                          : const Color(0xFFB0BEC5),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: context.s(8)),
               Material(
                 color: Colors.white,
                 shape: const CircleBorder(),
@@ -276,7 +308,7 @@ class _HomeAgeSelectScreenState extends State<HomeAgeSelectScreen> {
 
   /// 吉祥物企企（點一下會說話）：對話框 + 企鵝。
   Widget _buildMascot(BuildContext context) {
-    return GestureDetector(
+    return TapArea(
       onTap: () => AudioService.instance.speak(_greeting),
       child: Column(
         mainAxisSize: MainAxisSize.min,

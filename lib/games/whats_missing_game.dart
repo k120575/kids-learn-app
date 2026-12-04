@@ -11,6 +11,7 @@ import '../core/widgets/emoji_art.dart';
 import '../core/widgets/celebration.dart';
 import '../core/widgets/game_scaffold.dart';
 import '../core/widgets/shaker.dart';
+import '../core/widgets/tap_area.dart';
 
 /// 什麼不見了（3-4 動腦）：先看清楚一排圖案 → 蓋起來 → 再打開時少了一個，
 /// 從選項中點出「消失的那個」。經典 Kim's game。
@@ -346,7 +347,7 @@ class _Option extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TapArea(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

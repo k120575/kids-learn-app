@@ -6,14 +6,14 @@ import 'magic_background.dart';
 import 'park_background.dart';
 import 'space_background.dart';
 
-/// 依年齡段回傳沉浸式主題背景：優先用童書插畫場景圖（`assets/images/{bg}.png`），
+/// 依年齡段回傳沉浸式主題背景：優先用童書插畫場景圖（`assets/images/{bg}.webp`），
 /// 缺圖時自動退回向量動畫背景。沒主題回 null。
 Widget? worldBackground(AgeBand band) {
   final WorldTheme? world = worldFor(band);
   final Widget? fallback = _vectorFallback(band);
   if (world?.bg != null) {
     return Image.asset(
-      'assets/images/${world!.bg}.png',
+      'assets/images/${world!.bg}.webp',
       fit: BoxFit.cover,
       errorBuilder: (BuildContext c, Object e, StackTrace? s) =>
           fallback ?? const SizedBox.shrink(),
