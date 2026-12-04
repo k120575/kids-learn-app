@@ -3,8 +3,8 @@
 // 金鑰鐵則：機密一律不寫進程式碼/設定檔——正式環境在 CF 後台設 Secret，本地放 .dev.vars（已 gitignore）。
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // ⚠️ 待 Kevin 拍板：Worker 名稱會變成 workers.dev 網址的一部分。這裡先沿用 repo 名當佔位。
-  "name": "kids-learn-app",
+  // Worker 名稱（Kevin 2026-12-05 拍板）：會變成 workers.dev 網址的一部分。
+  "name": "penguin-learn",
   "main": "src/index.ts",
   "compatibility_date": "2026-07-01",
   "keep_vars": true,
@@ -12,10 +12,9 @@
     "directory": "../build/web",
     "run_worker_first": ["/api/*", "/admin"]
   },
-  // ⚠️ database_id 是佔位值：Kevin 執行 `npx wrangler d1 create kids-learn` 後換成回傳的 id。
-  // 本地 wrangler dev 用本機 SQLite，不需要真的 id。
+  // 正式 D1（2026-12-05 建立，亞太區）。本地 wrangler dev 用本機 SQLite，不會碰到它。
   "d1_databases": [
-    { "binding": "DB", "database_name": "kids-learn", "database_id": "00000000-0000-0000-0000-000000000000" }
+    { "binding": "DB", "database_name": "kids-learn", "database_id": "d455e4cb-8fc6-40a2-9aa6-134cca37b77e" }
   ],
   // 公開設定值（非機密）。GOOGLE_CLIENT_ID 用 App 既有的 Web 類型 OAuth client
   //（lib/core/sync_service.dart 的 kGoogleServerClientId），App 與網頁才會對到同一個 Google 帳號。
