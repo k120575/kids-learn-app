@@ -112,6 +112,10 @@ class AudioService with WidgetsBindingObserver {
   /// 避免在背景持續發聲耗電；回前景且音樂仍開著時無縫接著播。
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 網頁版：切到別的頁籤時聲音照常播（像串流影音那樣常駐），不暫停也不打斷語音。
+    // 暫停是為了手機 App 退到背景時省電；瀏覽器頁籤沒有這個問題，
+    // 而且語音被切掉後不會重念，小孩回來會漏聽題目。
+    if (kIsWeb) return;
     switch (state) {
       case AppLifecycleState.resumed:
         if (_bgmPausedByLifecycle) {
@@ -352,6 +356,37 @@ class AudioService with WidgetsBindingObserver {
       await Future<void>.delayed(const Duration(milliseconds: 2800));
     }
   }
+
+  /// 「一段接一段念」用（例如逐字念算式：七、加、五、等於多少）。
+  /// 先等音檔載入完、開始播了才開始算間隔：網頁版音檔第一次要從網路載入，
+  /// 開始播的時間不固定，若發出後就開始算，下一段會把上一段切掉（聽起來字念一半）。
+  ///
+  /// 間隔長度＝max([minGap], 音檔長度 − 結尾留白)。原本只用固定間隔，個位數剛好，
+  /// 但兩位數（「九十四」）還沒念完就被下一段切掉。烤出來的音檔結尾固定有約 0.87 秒
+  /// 留白（實測），扣掉它就是「念完」的時間點。
+  Future<void> speakPaced(String text, Duration minGap) async {
+    Duration gap = minGap;
+    final String key = _key(text);
+    if (_enabled && text.isNotEmpty && voiceManifest.contains(key)) {
+      _openVoiceGate();
+      try {
+        await _voice.stop();
+        await _voice.setSource(_asset('voice/$key.mp3')); // 等載入完成
+        final Duration? d = await _voice.getDuration();
+        await _voice.resume();
+        if (d != null) {
+          final Duration spoken = d - _voiceTailSilence;
+          if (spoken > gap) gap = spoken;
+        }
+      } catch (_) {
+        _closeVoiceGate();
+      }
+    }
+    await Future<void>.delayed(gap);
+  }
+
+  /// 烤好的語音檔結尾留白（edge-tts 產生，實測約 0.87 秒）；保守取 0.75 秒。
+  static const Duration _voiceTailSilence = Duration(milliseconds: 750);
 
   Future<bool> _playOn(AudioPlayer pl, String file) async {
     if (!_enabled) return false;

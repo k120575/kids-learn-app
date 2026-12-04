@@ -115,6 +115,15 @@ flutter:
     - family: NotoColorEmoji
       fonts:
         - asset: assets/fonts/NotoColorEmoji.ttf
+    # 內文中文字型（Noto Sans TC subset，OFL）。只有網頁版會用到（theme.dart 的 fallback）：
+    # 網頁沒有系統字型，不自帶就會在執行時向 Google 下載，下載完前整片豆腐框。
+    # 由 tool/subset_body_font.py 產生；新增沒出現過的中文字後要重跑。
+    - family: BodyCJK
+      fonts:
+        - asset: assets/fonts/body-notosanstc-regular.ttf
+          weight: 400
+        - asset: assets/fonts/body-notosanstc-bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

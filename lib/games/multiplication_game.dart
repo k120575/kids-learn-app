@@ -73,17 +73,14 @@ class _MultiplicationGameState extends State<MultiplicationGame> {
     await a.waitUntilVoiceIdle(); // 先讓關卡名稱念完，再開始念算式
     if (!mounted) return; // 等待時若已離開關卡，別再念題（避免退出後仍念到結束）
     setState(() => _lock = true);
-    a.speak('${_q.a}');
-    await Future<void>.delayed(const Duration(milliseconds: 850));
+    // speakPaced：App 用固定間隔；網頁版等每段實際念完（見 AudioService.speakPaced）。
+    await a.speakPaced('${_q.a}', const Duration(milliseconds: 850));
     if (!mounted) return;
-    a.speak('乘以');
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await a.speakPaced('乘以', const Duration(milliseconds: 700));
     if (!mounted) return;
-    a.speak('${_q.b}');
-    await Future<void>.delayed(const Duration(milliseconds: 850));
+    await a.speakPaced('${_q.b}', const Duration(milliseconds: 850));
     if (!mounted) return;
-    a.speak('等於多少？');
-    await Future<void>.delayed(const Duration(milliseconds: 950));
+    await a.speakPaced('等於多少？', const Duration(milliseconds: 950));
     if (mounted) setState(() => _lock = false);
   }
 

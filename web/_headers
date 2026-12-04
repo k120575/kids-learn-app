@@ -1,0 +1,13 @@
+# Cloudflare Workers 靜態資源的回應標頭（建置時會複製到 build/web；此檔本身不會對外提供）。
+# 預設是 max-age=0, must-revalidate：每張圖、每段語音每次用到都要回伺服器確認一次，
+# 換頁時畫面一塊一塊冒出來。圖片/語音/字型幾乎不會變，改成瀏覽器快取一天、
+# 之後一週內先用舊的同時在背景更新。程式本體（main.dart.js、index.html）維持預設，
+# 部署後使用者下次開啟就拿到新版。
+# 寫法注意：要先用「! Cache-Control」移除預設值，否則兩個值會被串在一起互相衝突。
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/canvaskit/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

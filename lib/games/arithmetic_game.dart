@@ -80,19 +80,15 @@ class _ArithmeticGameState extends State<ArithmeticGame> {
     await a.waitUntilVoiceIdle(); // 先讓關卡名稱念完，再開始念算式
     if (!mounted) return; // 等待時若已離開關卡，別再念題（避免退出後仍念到結束）
     setState(() => _lock = true); // 念題中先鎖住，避免題目還沒念完就作答
-    a.speak('${_q.a}');
-    await Future<void>.delayed(const Duration(milliseconds: 850));
+    // speakPaced：App 用固定間隔；網頁版等每段實際念完（見 AudioService.speakPaced）。
+    await a.speakPaced('${_q.a}', const Duration(milliseconds: 850));
     if (!mounted) return;
-    a.speak(_q.add ? '加' : '減');
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+    await a.speakPaced(_q.add ? '加' : '減', const Duration(milliseconds: 650));
     if (!mounted) return;
-    a.speak('${_q.b}');
-    await Future<void>.delayed(const Duration(milliseconds: 850));
+    await a.speakPaced('${_q.b}', const Duration(milliseconds: 850));
     if (!mounted) return;
-    a.speak('等於多少？');
-    await Future<void>.delayed(
-      const Duration(milliseconds: 950),
-    ); // 留尾巴，等最後一句念完
+    // 最後一句留尾巴，等念完
+    await a.speakPaced('等於多少？', const Duration(milliseconds: 950));
     if (mounted) setState(() => _lock = false); // 念完才開放作答
   }
 
