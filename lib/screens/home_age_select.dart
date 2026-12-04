@@ -249,14 +249,35 @@ class _HomeAgeSelectScreenState extends State<HomeAgeSelectScreen> {
                   },
                   child: Padding(
                     padding: EdgeInsets.all(context.s(10)),
-                    child: Icon(
-                      store.musicEnabled
-                          ? Icons.music_note_rounded
-                          : Icons.music_off_rounded,
-                      size: context.s(26),
-                      color: store.musicEnabled
-                          ? const Color(0xFF42A5F5)
-                          : const Color(0xFFB0BEC5),
+                    // 關閉狀態：灰色音符＋紅色斜線（禁止的樣子），一眼看得出是「關掉了」，
+                    // 不會被誤認成按鈕壞掉。斜線是自己畫的，不依賴圖示字型。
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: <Widget>[
+                        Icon(
+                          Icons.music_note_rounded,
+                          size: context.s(26),
+                          color: store.musicEnabled
+                              ? const Color(0xFF42A5F5)
+                              : const Color(0xFF78909C),
+                        ),
+                        if (!store.musicEnabled)
+                          Transform.rotate(
+                            angle: 0.785398, // 45°：左上到右下，跟禁止標誌同方向
+                            child: Container(
+                              width: context.s(32),
+                              height: context.s(4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE53935),
+                                borderRadius: BorderRadius.circular(context.s(3)),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: context.s(1),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
