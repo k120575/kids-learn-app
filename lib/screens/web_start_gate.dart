@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/audio_service.dart';
 import '../core/responsive.dart';
+import '../core/web_warmup.dart';
 import '../core/widgets/cloud_title.dart';
 import '../core/widgets/fit_box.dart';
 import 'home_age_select.dart';
@@ -21,6 +22,15 @@ class WebStartGate extends StatefulWidget {
 
 class _WebStartGateState extends State<WebStartGate> {
   bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // 還沒按「開始玩」就先在背景預載圖片：按下去時首頁與地圖的圖多半已經到了。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) startWebWarmup(context);
+    });
+  }
 
   void _start() {
     if (_started) return;

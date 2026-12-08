@@ -6,7 +6,8 @@ import 'package:flutter/widgets.dart';
 
 bool _started = false;
 
-/// 網頁版專用：首頁出現後，在背景把後面畫面會用到的圖片先抓回來。
+/// 網頁版專用：開始畫面一出現，就在背景把後面畫面會用到的圖片先抓回來
+///（使用者還在看「開始玩」的這段時間不要浪費）。
 ///
 /// App 的圖片就在安裝檔裡，瞬間可用；網頁版每張圖第一次用到才向伺服器要，
 /// 所以換頁時背景、站點圖、題目圖會一張一張冒出來。這裡分兩段預先處理：
@@ -33,9 +34,13 @@ Future<void> _run(BuildContext context) async {
         .toList();
     bool isItem(String a) => a.startsWith('assets/images/items/');
 
-    for (final List<String> batch in _chunks(
-      images.where((String a) => !isItem(a)).toList(),
-    )) {
+    // 介面圖的順序：整頁背景與吉祥物最先（缺了最顯眼），關卡圖示排後面。
+    bool isIcon(String a) => a.startsWith('assets/images/icons/');
+    final List<String> ui = <String>[
+      ...images.where((String a) => !isItem(a) && !isIcon(a)),
+      ...images.where(isIcon),
+    ];
+    for (final List<String> batch in _chunks(ui)) {
       if (!context.mounted) return;
       await Future.wait(
         batch.map(
