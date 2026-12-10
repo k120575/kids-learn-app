@@ -78,6 +78,22 @@ class ProgressStore {
     }
   }
 
+  /// 進度每變動一次就 +1。同步用它判斷「下載合併期間本機有沒有又變動」，
+  /// 有的話那一輪合併結果不可寫回本機（會把剛發生的變動蓋掉）。
+  int get revision => _revision;
+  int _revision = 0;
+
+  /// 進度有變動時呼叫（由 SyncService 掛上，用來自動存到帳號）。
+  void Function()? onProgressChanged;
+
+  /// 標記進度變動。[sync] 為 false＝只記變動、不觸發自動同步：
+  /// 用在刪除類操作（呼叫端會自己整包覆蓋上雲，合併式同步反而會把資料復活）
+  /// 與每 30 秒一次的遊玩時間累計（跟著下一次同步走即可，不必每次都上傳）。
+  void _changed({bool sync = true}) {
+    _revision++;
+    if (sync) onProgressChanged?.call();
+  }
+
   // ===================== 孩子檔案 =====================
   List<Profile> get profiles => List<Profile>.unmodifiable(_profiles);
   String get activeProfileId => _active;
@@ -171,6 +187,7 @@ class ProgressStore {
     );
     _profiles.add(prof);
     _persist(() => AppDb.instance.upsertProfile(id, name, emoji, now, sort));
+    _changed();
     await switchProfile(id); // 新增後切到新孩子（全新空白進度）
   }
 
@@ -188,12 +205,14 @@ class ProgressStore {
         old.sort,
       ),
     );
+    _changed();
   }
 
   Future<void> deleteProfile(String id) async {
     if (_profiles.length <= 1) return; // 至少保留一個孩子
     _profiles.removeWhere((Profile p) => p.id == id);
     _persist(() => AppDb.instance.deleteProfile(id));
+    _changed(sync: false);
     if (_active == id) {
       await switchProfile(_profiles.first.id);
     }
@@ -207,6 +226,7 @@ class ProgressStore {
     if (stars > starsFor(gameId)) {
       _stars[gameId] = stars;
       _persist(() => AppDb.instance.setStar(_active, gameId, stars));
+      _changed();
     }
   }
 
@@ -215,6 +235,7 @@ class ProgressStore {
   Future<void> clearProgress() async {
     _resetActiveMemory();
     _persist(() => AppDb.instance.clearProfileData(_active));
+    _changed(sync: false);
   }
 
   // ===================== 適性難度 =====================
@@ -236,6 +257,7 @@ class ProgressStore {
     if (next != cur) {
       _difficulty[gameId] = next;
       _persist(() => AppDb.instance.setDifficulty(_active, gameId, next));
+      _changed();
     }
   }
 
@@ -255,6 +277,7 @@ class ProgressStore {
   Future<void> addActiveSeconds(int seconds) async {
     if (seconds <= 0) return;
     _persist(() => AppDb.instance.addDailyTime(_active, _today(), seconds));
+    _changed(sync: false);
   }
 
   Future<List<Map<String, Object?>>> gameStats() async {
@@ -291,6 +314,7 @@ class ProgressStore {
     _balance += n;
     _earnedTotal += n;
     _persist(() => AppDb.instance.setWallet(_active, _balance, _earnedTotal));
+    _changed();
   }
 
   /// 花星星（扭蛋）。餘額不足回傳 false。
@@ -298,6 +322,7 @@ class ProgressStore {
     if (_balance < n) return false;
     _balance -= n;
     _persist(() => AppDb.instance.setWallet(_active, _balance, _earnedTotal));
+    _changed();
     return true;
   }
 
@@ -305,6 +330,7 @@ class ProgressStore {
   void refundStars(int n) {
     _balance += n;
     _persist(() => AppDb.instance.setWallet(_active, _balance, _earnedTotal));
+    _changed();
   }
 
   // ===================== 扭蛋玩具 =====================
@@ -319,6 +345,7 @@ class ProgressStore {
     _toys[id] = (_toys[id] ?? 0) + 1;
     final int ts = DateTime.now().millisecondsSinceEpoch;
     _persist(() => AppDb.instance.setToy(_active, id, _toys[id]!, ts));
+    _changed();
     return isNew;
   }
 
@@ -329,6 +356,7 @@ class ProgressStore {
     _achTier[id] = tier;
     final int ts = DateTime.now().millisecondsSinceEpoch;
     _persist(() => AppDb.instance.setAchievement(_active, id, tier, ts));
+    _changed();
   }
 
   /// 玩過（拿過星星）的遊戲 id —— 成就「探索家」用。
@@ -356,6 +384,7 @@ class ProgressStore {
     _persist(
       () => AppDb.instance.setStreak(_active, today, _streakCur, _streakBest),
     );
+    _changed();
     // 每日獎勵：基本 5 顆，連續滿 7 的倍數再加碼 10 顆。
     final int bonus = 5 + (_streakCur % 7 == 0 ? 10 : 0);
     await addEarnedStars(bonus);
@@ -373,6 +402,7 @@ class ProgressStore {
         _stickers.add(s);
         final int ts = DateTime.now().millisecondsSinceEpoch;
         _persist(() => AppDb.instance.addSticker(_active, s, ts));
+        _changed();
         return s;
       }
     }

@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:kids_learn_app/core/progress_store.dart';
 import 'package:kids_learn_app/core/sync_models.dart';
 import 'package:kids_learn_app/core/sync_service.dart';
 
@@ -51,6 +53,8 @@ class _FakeCloud implements CloudGateway {
   ProgressSnapshot? lastUploaded;
   bool signedIn = false;
   bool wipeCalled = false;
+  int uploadCount = 0;
+  void Function()? onDownload; // 模擬「下載期間本機發生的事」
 
   @override
   Future<bool> isAvailable() async => signedIn;
@@ -68,11 +72,15 @@ class _FakeCloud implements CloudGateway {
   Future<void> signOut() async => signedIn = false;
 
   @override
-  Future<ProgressSnapshot?> download() async => remote;
+  Future<ProgressSnapshot?> download() async {
+    onDownload?.call();
+    return remote;
+  }
 
   @override
   Future<void> upload(ProgressSnapshot snapshot) async {
     lastUploaded = snapshot;
+    uploadCount++;
     remote = snapshot;
   }
 
@@ -306,6 +314,84 @@ void main() {
       // 之後的 syncNow 也不會把（已被覆蓋掉的）資料撈回來。
       await SyncService.instance.syncNow();
       expect(cloud.lastUploaded!.profiles, isEmpty);
+    });
+
+    test('進度變動 → 自動同步：連續多筆變動併成一次上傳', () {
+      fakeAsync((FakeAsync async) {
+        final _FakeCloud cloud = _FakeCloud();
+        SyncService.debugSetGateway(cloud);
+        SyncService.instance.init();
+        SyncService.instance.enable();
+        async.flushMicrotasks();
+        final int before = cloud.uploadCount; // 登入當下的首次同步
+
+        // 過關當下會連續寫好幾筆。
+        ProgressStore.instance.addEarnedStars(3);
+        ProgressStore.instance.addEarnedStars(2);
+        ProgressStore.instance.addToy('toy-auto-sync-test');
+        async.flushMicrotasks();
+        expect(cloud.uploadCount, before); // 緩衝時間內還不上傳
+
+        async.elapse(SyncService.kAutoSyncDelay);
+        async.flushMicrotasks();
+        expect(cloud.uploadCount, before + 1); // 併成一次
+        expect(SyncService.instance.status, SyncStatus.ok);
+      });
+    });
+
+    test('未登入（同步未開啟）時進度變動不會上傳', () {
+      fakeAsync((FakeAsync async) {
+        final _FakeCloud cloud = _FakeCloud();
+        SyncService.debugSetGateway(cloud);
+        SyncService.instance.init();
+        async.flushMicrotasks();
+        ProgressStore.instance.addEarnedStars(1);
+        async.elapse(SyncService.kAutoSyncDelay * 2);
+        async.flushMicrotasks();
+        expect(cloud.uploadCount, 0);
+      });
+    });
+
+    test('flushPending：排定中的自動同步立刻送出（切到背景前）', () {
+      fakeAsync((FakeAsync async) {
+        final _FakeCloud cloud = _FakeCloud();
+        SyncService.debugSetGateway(cloud);
+        SyncService.instance.init();
+        SyncService.instance.enable();
+        async.flushMicrotasks();
+        final int before = cloud.uploadCount;
+
+        ProgressStore.instance.addEarnedStars(1);
+        SyncService.instance.flushPending();
+        async.flushMicrotasks();
+        expect(cloud.uploadCount, before + 1); // 不必等緩衝時間
+
+        async.elapse(SyncService.kAutoSyncDelay * 2);
+        async.flushMicrotasks();
+        expect(cloud.uploadCount, before + 1); // 也不會重複送
+      });
+    });
+
+    test('下載期間本機進度又變動 → 該輪不上傳過時結果，稍後自動重來', () {
+      fakeAsync((FakeAsync async) {
+        final _FakeCloud cloud = _FakeCloud();
+        SyncService.debugSetGateway(cloud);
+        SyncService.instance.init();
+        SyncService.instance.enable();
+        async.flushMicrotasks();
+        final int before = cloud.uploadCount;
+
+        // 模擬：雲端下載到一半，孩子剛好又拿到星星。
+        cloud.onDownload = () => ProgressStore.instance.addEarnedStars(1);
+        SyncService.instance.syncNow();
+        async.flushMicrotasks();
+        expect(cloud.uploadCount, before); // 這一輪作廢
+
+        cloud.onDownload = null;
+        async.elapse(SyncService.kAutoSyncDelay);
+        async.flushMicrotasks();
+        expect(cloud.uploadCount, before + 1); // 自動補跑
+      });
     });
   });
 }

@@ -25,6 +25,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final ProgressStore _store = ProgressStore.instance;
 
   @override
+  void initState() {
+    super.initState();
+    // 自動同步在背景跑：狀態／上次儲存時間變了要跟著更新畫面。
+    SyncService.instance.addListener(_onSyncChanged);
+  }
+
+  @override
+  void dispose() {
+    SyncService.instance.removeListener(_onSyncChanged);
+    super.dispose();
+  }
+
+  void _onSyncChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
     return GameScaffold(
       title: '設定',
@@ -285,8 +302,110 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  /// 帳號卡（自家後端：網頁版，以及有設 BACKEND_URL 的 Android）。
+  /// 對家長來說只有「登入／登出」：登入後進度自動存到帳號，沒有開關同步這回事。
+  Widget _buildAccountCard(BuildContext context) {
+    final SyncService sync = SyncService.instance;
+    if (!sync.enabled) {
+      return Card(
+        color: const Color(0xFFE3F2FD),
+        child: ListTile(
+          leading: Icon(
+            Icons.account_circle_rounded,
+            color: const Color(0xFF42A5F5),
+            size: context.s(32),
+          ),
+          title: Text('登入帳號', style: TextStyle(fontSize: context.s(20))),
+          subtitle: const Text('登入後進度會自動存到帳號，換手機／平板／電腦都能接著玩'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: _enableSync,
+        ),
+      );
+    }
+    final String sub = sync.status == SyncStatus.failed
+        ? '上次儲存失敗，連上網路後會自動再試'
+        : sync.lastSyncAt > 0
+        ? '進度會自動存到帳號・上次儲存：${_fmtTime(sync.lastSyncAt)}'
+        : '進度會自動存到帳號';
+    return Card(
+      color: const Color(0xFFE3F2FD),
+      child: Column(
+        children: <Widget>[
+          ListTile(
+            leading: Icon(
+              Icons.cloud_done_rounded,
+              color: const Color(0xFF1E88E5),
+              size: context.s(32),
+            ),
+            title: Text(
+              sync.account ?? '已登入',
+              style: TextStyle(fontSize: context.s(20)),
+            ),
+            subtitle: Text(sub),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              context.s(16),
+              context.s(0),
+              context.s(16),
+              context.s(8),
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: context.s(12),
+              children: <Widget>[
+                TextButton(onPressed: _logout, child: const Text('登出')),
+                TextButton(
+                  onPressed: _deleteAccount,
+                  child: const Text(
+                    '刪除帳號與雲端資料',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 登出：先把還沒送出的進度存到帳號，再登出。這台裝置上的進度保留。
+  Future<void> _logout() async {
+    final bool? yes = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('登出帳號？'),
+        content: const Text(
+          '這台裝置上的進度會保留，但之後玩的不會再存到帳號。\n'
+          '重新登入就會接回來。',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('登出'),
+          ),
+        ],
+      ),
+    );
+    if (!(yes ?? false)) return;
+    await SyncService.instance.syncNow();
+    await SyncService.instance.disable();
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(const SnackBar(content: Text('已登出')));
+  }
+
   /// 雲端同步卡（設定頁已在家長鎖後）：未開啟→開啟並登入；已開啟→帳號 + 立即同步 / 關閉。
+  /// 這是 Google Drive 同步（Android、沒接自家後端）的版本；有後端時改顯示帳號卡。
   Widget _buildSyncCard(BuildContext context) {
+    if (BackendClient.instance.configured) return _buildAccountCard(context);
     final SyncService sync = SyncService.instance;
     if (!sync.enabled) {
       return Card(
@@ -298,11 +417,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             size: context.s(32),
           ),
           title: Text('雲端同步', style: TextStyle(fontSize: context.s(20))),
-          subtitle: Text(
-            BackendClient.instance.configured
-                ? '換手機／平板／電腦也能接續進度（用家長帳號登入）'
-                : '換手機 / 平板也能接續進度（用家長 Google 帳號）',
-          ),
+          subtitle: const Text('換手機 / 平板也能接續進度（用家長 Google 帳號）'),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: _enableSync,
         ),
@@ -353,18 +468,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
-          // 帳號是我們自己的後端管的才有這顆（Drive 同步用的是家長自己的 Google 雲端硬碟）。
-          if (BackendClient.instance.configured)
-            Padding(
-              padding: EdgeInsets.only(bottom: context.s(8)),
-              child: TextButton(
-                onPressed: _deleteAccount,
-                child: const Text(
-                  '刪除帳號與雲端資料',
-                  style: TextStyle(color: Colors.red),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -377,7 +480,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(
-        SnackBar(content: Text(ok ? '雲端同步已開啟 ☁️' : '目前無法登入，請稍後再試')),
+        SnackBar(
+          content: Text(
+            !ok
+                ? '目前無法登入，請稍後再試'
+                : BackendClient.instance.configured
+                ? '已登入，進度會自動存到帳號 ☁️'
+                : '雲端同步已開啟 ☁️',
+          ),
+        ),
       );
   }
 

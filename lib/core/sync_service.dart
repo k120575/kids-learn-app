@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -157,7 +158,36 @@ class SyncService extends ChangeNotifier {
       _deviceId = _newDeviceId();
       await _setSetting(_kDeviceId, _deviceId);
     }
+    // 進度一有變動（過關、拿星星、扭蛋…）就自動存到帳號，不必等下次開啟。
+    ProgressStore.instance.onProgressChanged = () =>
+        instance.scheduleAutoSync();
     notifyListeners();
+  }
+
+  /// 自動同步的緩衝時間：過關當下會連續寫好幾筆（星星、難度、錢包、貼紙、成就），
+  /// 等它們都落地再一次上傳。
+  static const Duration kAutoSyncDelay = Duration(seconds: 2);
+
+  Timer? _autoTimer;
+  Future<void>? _inFlight; // 進行中的那一輪同步
+  bool _again = false; // 同步進行中又有人要求同步 → 結束後再跑一輪
+
+  /// 排一次自動同步（[kAutoSyncDelay] 內的多次呼叫併成一次）。未開啟同步時不做事。
+  void scheduleAutoSync() {
+    if (!_enabled) return;
+    _autoTimer?.cancel();
+    _autoTimer = Timer(kAutoSyncDelay, () {
+      _autoTimer = null;
+      unawaited(syncNow());
+    });
+  }
+
+  /// 有排定中的自動同步就立刻執行（切到背景／切走分頁前呼叫，趕在被關掉前送出）。
+  void flushPending() {
+    if (_autoTimer == null) return;
+    _autoTimer!.cancel();
+    _autoTimer = null;
+    unawaited(syncNow());
   }
 
   /// 家長開啟同步：登入 → 首次同步（合併雲端與本機，取 max 防退步，不會吃掉任一邊進度）。
@@ -195,6 +225,8 @@ class SyncService extends ChangeNotifier {
       }
     }
     await _gateway.signOut();
+    _autoTimer?.cancel();
+    _autoTimer = null;
     _enabled = false;
     _account = null;
     await _setSetting(_kEnabled, '0');
@@ -229,8 +261,28 @@ class SyncService extends ChangeNotifier {
   /// 立即同步：下載雲端 → 與本機合併（取 max）→ 寫回本機 → 上傳合併結果。
   /// 全程失敗靜默降級（純本機照常跑），只更新 [status] 供設定頁顯示。
   /// 若有未完成的「覆蓋上雲」（見 [pushLocalReplace]），先補做覆蓋、不合併。
-  Future<void> syncNow() async {
-    if (!_enabled) return;
+  ///
+  /// 同一時間只跑一輪：進行中再被呼叫，會等這一輪結束後自動補跑一輪
+  /// （回傳的是進行中那一輪的 Future）。
+  Future<void> syncNow() {
+    if (!_enabled) return Future<void>.value();
+    final Future<void>? running = _inFlight;
+    if (running != null) {
+      _again = true;
+      return running;
+    }
+    final Future<void> run = _syncOnce().whenComplete(() {
+      _inFlight = null;
+      if (_again) {
+        _again = false;
+        scheduleAutoSync();
+      }
+    });
+    _inFlight = run;
+    return run;
+  }
+
+  Future<void> _syncOnce() async {
     if (_pendingReplace) {
       await pushLocalReplace();
       return;
@@ -241,8 +293,16 @@ class SyncService extends ChangeNotifier {
         _setStatus(SyncStatus.failed);
         return;
       }
+      final int rev = ProgressStore.instance.revision;
       final ProgressSnapshot local = await _exportLocal();
       final ProgressSnapshot? remote = await _gateway.download();
+      if (ProgressStore.instance.revision != rev) {
+        // 下載期間本機進度又變了（孩子剛好過關／扭蛋）：這份合併結果已經過時，
+        // 寫回本機會把剛發生的變動蓋掉 → 這一輪作廢，稍後用最新狀態重來。
+        _setStatus(SyncStatus.idle);
+        _again = true;
+        return;
+      }
       final ProgressSnapshot merged = remote == null
           ? local
           : ProgressSnapshot.merge(local, remote);
@@ -281,7 +341,12 @@ class SyncService extends ChangeNotifier {
   Future<void> _importMerged(ProgressSnapshot merged) async {
     if (!AppDb.instance.ready) return;
     await AppDb.instance.importSnapshot(merged);
-    await ProgressStore.instance.reload();
+    // 重新載入期間若剛好又有變動，記憶體可能被較舊的讀取結果蓋掉 → 再載一次對齊資料庫。
+    for (int i = 0; i < 3; i++) {
+      final int rev = ProgressStore.instance.revision;
+      await ProgressStore.instance.reload();
+      if (ProgressStore.instance.revision == rev) break;
+    }
   }
 
   void _setStatus(SyncStatus s) {

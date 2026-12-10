@@ -7,6 +7,7 @@ import 'audio_service.dart';
 import 'nav.dart';
 import 'progress_store.dart';
 import 'responsive.dart';
+import 'sync_service.dart';
 import 'theme.dart';
 import 'widgets/penguin.dart';
 
@@ -42,7 +43,13 @@ class ScreenTimeManager with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
-    if (!_foreground) _flush(); // 切到背景先把累計寫入
+    if (_foreground) {
+      // 回到前景（切回分頁）：拉一次帳號上的進度，接上其他裝置剛玩的。
+      SyncService.instance.scheduleAutoSync();
+    } else {
+      _flush(); // 切到背景先把累計寫入
+      SyncService.instance.flushPending(); // 還沒送出的進度趕在離開前存到帳號
+    }
   }
 
   void _onTick() {
