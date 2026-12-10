@@ -81,6 +81,22 @@ class _ArithmeticGameState extends State<ArithmeticGame> {
     await a.waitUntilVoiceIdle(); // 先讓關卡名稱念完，再開始念算式
     if (!mounted) return; // 等待時若已離開關卡，別再念題（避免退出後仍念到結束）
     setState(() => _lock = true); // 念題中先鎖住，避免題目還沒念完就作答
+    // 三段念法：「47」＋「加25」＋「等於多少？」。
+    // 片段是從完整句子的錄音切下來的，接起來比舊的四段自然；音檔還沒錄到就退回舊念法。
+    final List<String> parts = <String>[
+      '算式:${_q.a}',
+      '算式:${_q.add ? '加' : '減'}${_q.b}',
+      '算式:等於多少？',
+    ];
+    if (parts.every(a.hasVoice)) {
+      await a.speakPaced(parts[0], const Duration(milliseconds: 500));
+      if (!mounted) return;
+      await a.speakPaced(parts[1], const Duration(milliseconds: 600));
+      if (!mounted) return;
+      await a.speakPaced(parts[2], const Duration(milliseconds: 950));
+      if (mounted) setState(() => _lock = false);
+      return;
+    }
     // speakPaced：App 用固定間隔；網頁版等每段實際念完（見 AudioService.speakPaced）。
     await a.speakPaced('${_q.a}', const Duration(milliseconds: 850));
     if (!mounted) return;

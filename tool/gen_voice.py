@@ -6,10 +6,22 @@
 
 用法：python tool/gen_voice.py
 新增/修改台詞後重跑即可（已存在的音檔會跳過）。
+
+換成 Gemini TTS（Kevin 2026-12-10 選定 Achernar，全 App 重錄）：
+    python tool/gen_voice.py --engine gemini [--limit N]
+會把每一句用 Gemini 重錄並覆蓋 assets/voice 裡的 mp3；錄過的記在 tool/voice_engine.json，
+中斷後重跑會接著做。金鑰：環境變數 GEMINI_API_KEY 或 tool/secrets.env（要有付費額度，
+免費層每天約 10 次做不完）。可疑的音檔（長度跟字數對不上）會列在 build/voice_qa.txt。
 """
 import asyncio
 import hashlib
+import json
 import os
+import subprocess
+import sys
+import time
+import urllib.error
+import wave
 
 import edge_tts
 
@@ -236,6 +248,17 @@ OPPOSITE_LINES = [f"找出{w}的相反" for w in OPPOSITE_WORDS]
 NUMBERS = [str(i) for i in range(1, 101)]         # 1~100（大數加減 / 乘法念題）
 TOTALS = [f"一共 {n} 個！" for n in range(3, 16)]   # 3~15
 
+# 算式念題的片段（只有 Gemini 模式會錄）。半句話單獨送給模型會被它自己補成別的算式
+#（2026-12-10 實測「25等於多少？」念成「二加五等於多少」），所以改成錄完整句
+# 「四十七，加四十七，等於多少？」再依逗號停頓切成三段，出題時交叉組合：
+#   算式:47 ＋ 算式:加25 ＋ 算式:等於多少？
+# 範圍：大數加減上限 100、挑戰難度再 +10 → 1~110；乘法右邊 2~10。
+MATH_MAX = 110
+MATH_EQ = "算式:等於多少？"
+MATH_PIECES = ([f"算式:{n}" for n in range(1, MATH_MAX + 1)]
+               + [f"算式:{op}{n}" for op in ("加", "減") for n in range(1, MATH_MAX + 1)]
+               + [f"算式:乘以{n}" for n in range(1, 11)] + [MATH_EQ])
+
 LINES = (STATIC + LISTEN + LISTEN45 + NUMBERS + TOTALS
          + HANZI_LINES + ZHUYIN_LINES + READ_ALOUD
          + HANZI56_LINES + ZHUYIN56_LINES + MEASURE_LINES
@@ -258,6 +281,321 @@ def h(t: str) -> str:
     return hashlib.md5(t.encode("utf-8")).hexdigest()[:16]
 
 
+# ===================== Gemini TTS =====================
+GEMINI_VOICE = "Achernar"
+GEMINI_MODEL = "gemini-3.8-flash-tts"
+# 語氣：對幼兒說話的老師。語速 Kevin 要「介於稍慢與慢之間」（2026-12-10 試聽回饋）。
+GEMINI_STYLE = ("A warm, cheerful kindergarten teacher talking to a five-year-old child in "
+                "Taiwanese Mandarin: bright, friendly and playful, clearly articulated, "
+                "at a relaxed, unhurried pace (a little slower than normal conversation), "
+                "with natural rising intonation on questions. Not a news read.")
+# Gemini 專用的字詞替換（子字串）：吉祥物「企企」是四聲，模型會念成大陸讀音三聲
+#（連讀變調聽起來像「奇企」），改餵同音的「氣氣」。Kevin 試聽確認正確。
+GEMINI_REPLACE = {"企企": "氣氣"}
+ENGINE_LOG = os.path.join(ROOT, "tool", "voice_engine.json")
+QA_FILE = os.path.join(ROOT, "build", "voice_qa.txt")
+FFMPEG = os.environ.get("FFMPEG", r"C:\src\ffmpeg\ffmpeg-8.1.1-essentials_build\bin\ffmpeg.exe")
+TAIL_SILENCE_SEC = 0.75  # 與 AudioService._voiceTailSilence 一致（App 用它推算實際念完的時間）
+
+
+_DIG = "零一二三四五六七八九"
+
+
+def zh_num(n: int) -> str:
+    """0~199 的中文念法（47→四十七、100→一百、105→一百零五、110→一百一十）。"""
+    if n < 10:
+        return _DIG[n]
+    if n < 20:
+        return "十" + (_DIG[n % 10] if n % 10 else "")
+    if n < 100:
+        return _DIG[n // 10] + "十" + (_DIG[n % 10] if n % 10 else "")
+    r = n - 100
+    if r == 0:
+        return "一百"
+    if r < 10:
+        return "一百零" + _DIG[r]
+    return "一百" + _DIG[r // 10] + "十" + (_DIG[r % 10] if r % 10 else "")
+
+
+def digits_to_zh(t: str) -> str:
+    import re
+    return re.sub(r"\d+", lambda m: zh_num(int(m.group())) if int(m.group()) < 200 else m.group(), t)
+
+
+def gemini_text(t: str) -> str:
+    """實際餵給 Gemini 的文字（破音字、企企的同音字替換）。"""
+    src = PRONOUNCE.get(t, t)
+    for a, b in GEMINI_REPLACE.items():
+        src = src.replace(a, b)
+    return src
+
+
+# ---- 錄完自動聽寫比對：模型偶爾會多念、漏念或自己改句子，光看長度抓不到 ----
+ASR_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash"]
+
+
+def transcribe(key: str, wav_bytes: bytes) -> str:
+    import base64
+    import urllib.request
+    body = {"contents": [{"parts": [
+        {"text": "請逐字聽寫這段音檔裡實際說出的中文，只輸出聽到的字，不要補充、不要修正。"},
+        {"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(wav_bytes).decode()}}]}],
+        "generationConfig": {"temperature": 0}}
+    last = None
+    for m in ASR_MODELS:
+        try:
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": key})
+            with urllib.request.urlopen(req, timeout=90) as res:
+                r = json.loads(res.read())
+            return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"]).strip()
+        except Exception as e:  # noqa: BLE001 — 換下一個模型
+            last = e
+    raise RuntimeError(f"聽寫失敗：{last}")
+
+
+def sound_key(t: str) -> str:
+    """不分聲調的拼音串（聽寫常寫成同音字：加→家、減→件），用來比對念的內容對不對。"""
+    from pypinyin import lazy_pinyin
+    t = digits_to_zh(t)
+    return " ".join(lazy_pinyin("".join(c for c in t if "\u4e00" <= c <= "\u9fff")))
+
+
+def heard_ok(expected: str, heard: str) -> bool:
+    return sound_key(expected) == sound_key(heard)
+
+
+def _read_wav(wav_bytes: bytes):
+    import io as _io
+    import numpy as np
+    with wave.open(_io.BytesIO(wav_bytes)) as w:
+        return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64), w.getframerate()
+
+
+def _finish(x, rate):
+    """音量統一（RMS -20dBFS、峰值不超過 -1dBFS）、頭尾 10ms 淡入淡出、尾巴補固定留白。"""
+    import numpy as np
+    rms = float(np.sqrt(np.mean(x ** 2))) or 1.0
+    gain = min(32767 * 0.1 / rms, 32767 * 0.89 / (float(np.abs(x).max()) or 1.0))
+    x = x * gain
+    f = min(int(rate * 0.01), len(x) // 2)
+    if f:
+        ramp = np.linspace(0.0, 1.0, f)
+        x[:f] *= ramp
+        x[-f:] *= ramp[::-1]
+    spoken = len(x) / rate
+    x = np.concatenate([x, np.zeros(int(rate * TAIL_SILENCE_SEC))])
+    return x.astype(np.int16).tobytes(), rate, spoken
+
+
+def trim_and_pad(wav_bytes: bytes):
+    """切掉頭尾靜音後整理成成品。回傳 (pcm16 bytes, rate, 念話秒數)。"""
+    import numpy as np
+    x, rate = _read_wav(wav_bytes)
+    peak = float(np.abs(x).max()) or 1.0
+    loud = np.where(np.abs(x) > peak * 0.02)[0]  # 低於峰值 -34dB 視為靜音
+    if len(loud):
+        m = int(rate * 0.03)
+        x = x[max(0, loud[0] - m): loud[-1] + m]
+    return _finish(x, rate)
+
+
+def split3(wav_bytes: bytes):
+    """把「A，加B，等於多少？」依兩個逗號停頓切成三段。
+    回傳 ([(pcm, rate, 秒數) x3], 說明)；停頓不夠明顯（可能切錯位置）就回傳 (None, 原因)。"""
+    import numpy as np
+    x, rate = _read_wav(wav_bytes)
+    win = int(rate * 0.02)
+    peak = float(np.abs(x).max()) or 1.0
+    env = np.array([np.abs(x[i:i + win]).max() for i in range(0, len(x) - win, win)])
+    loud = env > peak * 0.03
+    idx = np.where(loud)[0]
+    if not len(idx):
+        return None, "整段靜音"
+    s, e = int(idx[0]), int(idx[-1])
+    gaps = []
+    i = s
+    while i <= e:
+        if not loud[i]:
+            j = i
+            while not loud[j]:
+                j += 1
+            gaps.append((j - i, i, j))
+            i = j
+        else:
+            i += 1
+    gaps.sort(reverse=True)
+    if len(gaps) < 2:
+        return None, "找不到兩個停頓"
+    g1, g2 = sorted(gaps[:2], key=lambda t: t[1])
+    third = gaps[2][0] if len(gaps) > 2 else 0
+    info = f"停頓 {g1[0] * 0.02:.2f}/{g2[0] * 0.02:.2f}s，第三長 {third * 0.02:.2f}s"
+    # 兩個逗號停頓都要 ≥0.24 秒，且明顯長過句中其他空隙，否則切點可能落在字中間
+    if min(g1[0], g2[0]) < 12 or min(g1[0], g2[0]) < third * 1.8:
+        return None, "停頓不夠明顯（" + info + "）"
+    m_head, m_tail = int(rate * 0.02), int(rate * 0.03)
+    out = []
+    for a, b in ((s, g1[1]), (g1[2], g2[1]), (g2[2], e + 1)):
+        out.append(_finish(x[max(0, a * win - m_head): b * win + m_tail].copy(), rate))
+    return out, info
+
+
+def to_mp3(pcm: bytes, rate: int, path: str):
+    subprocess.run(
+        [FFMPEG, "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(rate), "-ac", "1", "-i", "pipe:0",
+         "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", path],
+        input=pcm, check=True)
+
+
+def _synth_retry(vs, key, text, style):
+    """打 TTS；限流或暫時性錯誤就等一下重試。額度用完（402）等其他錯誤直接往外丟。"""
+    for attempt in range(6):
+        try:
+            return vs.synth(key, GEMINI_MODEL, GEMINI_VOICE, text, style)
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 503) and attempt < 5:
+                print(f"  TTS {e.code}，等 {15 * (attempt + 1)} 秒重試：{e.read().decode('utf-8', 'replace')[:120]}", flush=True)
+                time.sleep(15 * (attempt + 1))
+                continue
+            raise RuntimeError(f"TTS {e.code}: {e.read().decode('utf-8', 'replace')[:200]}")
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if attempt < 5:
+                time.sleep(10)
+                continue
+            raise RuntimeError(f"TTS 連線失敗：{e}")
+
+
+def _job_line(vs, key, t):
+    """一般台詞：錄 → 聽寫比對 → 對不上就重錄（最多 3 次，留最後一次並回報）。"""
+    src = gemini_text(t)
+    check = bool(sound_key(src))  # 純注音等沒有漢字的台詞無法用聽寫比對
+    note = ""
+    for attempt in range(3):
+        wav = _synth_retry(vs, key, src, GEMINI_STYLE)
+        if not check:
+            break
+        heard = transcribe(key, wav)
+        if heard_ok(src, heard):
+            note = ""
+            break
+        note = f"聽寫不符：「{heard}」"
+    pcm, rate, spoken = trim_and_pad(wav)
+    return [(t, pcm, rate, spoken)], note
+
+
+MATH_STYLE = GEMINI_STYLE + " Pause clearly, for about half a second, at every comma."
+
+
+def _job_math(vs, key, n, op, keep):
+    """錄一句「N，{op}N，等於多少？」切三段；keep 是 {段落序號: 台詞鍵}。"""
+    z = zh_num(n)
+    text = f"{z}，{op}{z}，等於多少？"
+    why = ""
+    for attempt in range(6):
+        wav = _synth_retry(vs, key, text, MATH_STYLE)
+        heard = transcribe(key, wav)
+        if not heard_ok(text, heard):
+            why = f"聽寫不符：「{heard}」"
+            continue
+        segs, info = split3(wav)
+        if segs is None:
+            why = info
+            continue
+        # 每段長度要跟字數相稱（切錯位置時某一段會特別長或特別短）
+        counts = (len(z), len(op) + len(z), 4)
+        if any(not (0.12 <= seg[2] / c <= 0.7) for seg, c in zip(segs, counts)):
+            why = "段落長度異常 " + "/".join(f"{seg[2]:.2f}" for seg in segs)
+            continue
+        return [(k, *segs[i]) for i, k in keep.items()], ""
+    return [], f"{text} 錄 6 次都不合格（{why}）"
+
+
+def main_gemini(limit: int):
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import voice_sample as vs  # 共用 Interactions API 呼叫
+    key = vs.api_key()
+    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.dirname(QA_FILE), exist_ok=True)
+    done = {}
+    if os.path.exists(ENGINE_LOG):
+        with open(ENGINE_LOG, encoding="utf-8") as f:
+            done = json.load(f)
+    tag = f"{GEMINI_MODEL}/{GEMINI_VOICE}"
+
+    def need(t):
+        return done.get(h(t), {}).get("engine") != tag
+
+    jobs = []  # (說明, 函式, 參數)
+    for t in dict.fromkeys(LINES):
+        if need(t):
+            jobs.append((t, _job_line, (t,)))
+    for n in range(1, MATH_MAX + 1):
+        keep = {0: f"算式:{n}", 1: f"算式:加{n}"}
+        if n == 10:
+            keep[2] = MATH_EQ
+        keep = {i: k for i, k in keep.items() if need(k)}
+        if keep:
+            jobs.append((f"{n}加", _job_math, (n, "加", keep)))
+        if need(f"算式:減{n}"):
+            jobs.append((f"{n}減", _job_math, (n, "減", {1: f"算式:減{n}"})))
+    for n in range(1, 11):
+        if need(f"算式:乘以{n}"):
+            jobs.append((f"{n}乘以", _job_math, (n, "乘以", {1: f"算式:乘以{n}"})))
+    if limit:
+        jobs = jobs[:limit]
+    print(f"待錄 {len(jobs)} 筆請求（一般台詞 {len(set(LINES))} 句＋算式片段 {len(MATH_PIECES)} 段，已錄的會跳過）")
+
+    notes, failed, n_done = [], [], 0
+    workers = int(os.environ.get("VOICE_WORKERS", "4"))
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = {ex.submit(fn, vs, key, *args): label for label, fn, args in jobs}
+        for fut in as_completed(futs):
+            label = futs[fut]
+            try:
+                pieces, note = fut.result()
+            except Exception as e:  # noqa: BLE001 — 單筆失敗不要拖垮整批
+                failed.append(f"{label}\t{e}")
+                print(f"失敗 {label}: {e}")
+                if "402" in str(e):  # 額度用完：後面全部都會失敗，直接收工
+                    for other in futs:
+                        other.cancel()
+                    break
+                continue
+            for t, pcm, rate, spoken in pieces:
+                to_mp3(pcm, rate, os.path.join(OUT, h(t) + ".mp3"))
+                done[h(t)] = {"engine": tag, "text": t, "sec": round(spoken, 2)}
+            if note:
+                (notes if pieces else failed).append(f"{label}\t{note}")
+            n_done += 1
+            _save_log(done)  # 每筆都存：中斷時已錄好的不用重錄
+            print(f"  {time.strftime('%H:%M:%S')} {n_done}/{len(jobs)} {label}" + (f"  ⚠ {note}" if note else ""), flush=True)
+    _save_log(done)
+    with open(QA_FILE, "w", encoding="utf-8") as f:
+        f.write("# 沒錄成功（App 會退回舊音檔／舊念法）\n" + "\n".join(failed) + "\n")
+        f.write("# 錄了但聽寫對不上（多半是同音字或辨識誤差，請抽聽）\n" + "\n".join(notes) + "\n")
+    write_manifest([h(t) for t in list(LINES) + MATH_PIECES])
+    print(f"完成 {n_done}/{len(jobs)} 筆；沒錄成功 {len(failed)}、聽寫對不上 {len(notes)}（清單：{QA_FILE}）")
+
+
+def _save_log(done):
+    with open(ENGINE_LOG, "w", encoding="utf-8") as f:
+        json.dump(done, f, ensure_ascii=False, indent=0, sort_keys=True)
+
+
+def write_manifest(hashes):
+    # 只列出音檔真的存在的台詞，沒錄到的在 App 端會退回舊念法／靜音而不是播不存在的檔。
+    have = sorted({hh for hh in hashes if os.path.exists(os.path.join(OUT, hh + ".mp3"))})
+    with open(MANIFEST, "w", encoding="utf-8") as f:
+        f.write("// GENERATED by tool/gen_voice.py — 請勿手動編輯。\n")
+        f.write("// 已烤成音檔的台詞 md5(前16) 集合；AudioService 用它決定播音檔或退回 TTS。\n")
+        f.write("const Set<String> voiceManifest = <String>{\n")
+        for hh in have:
+            f.write(f"  '{hh}',\n")
+        f.write("};\n")
+
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     hashes = []
@@ -275,16 +613,13 @@ async def main():
     test = os.path.join(OUT, "_test.mp3")
     if os.path.exists(test):
         os.remove(test)
-    # 輸出 manifest
-    with open(MANIFEST, "w", encoding="utf-8") as f:
-        f.write("// GENERATED by tool/gen_voice.py — 請勿手動編輯。\n")
-        f.write("// 已烤成音檔的台詞 md5(前16) 集合；AudioService 用它決定播音檔或退回 TTS。\n")
-        f.write("const Set<String> voiceManifest = <String>{\n")
-        for hh in sorted(set(hashes)):
-            f.write(f"  '{hh}',\n")
-        f.write("};\n")
+    write_manifest(hashes + [h(t) for t in MATH_PIECES])  # 算式片段只有 Gemini 模式會錄，有檔才列入
     print(f"完成：共 {len(set(hashes))} 句，新烤 {baked} 句。")
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    if "--engine" in sys.argv and sys.argv[sys.argv.index("--engine") + 1] == "gemini":
+        lim = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 0
+        main_gemini(lim)
+    else:
+        asyncio.run(main())

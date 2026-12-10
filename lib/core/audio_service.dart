@@ -164,6 +164,9 @@ class AudioService with WidgetsBindingObserver {
   String _key(String text) =>
       md5.convert(utf8.encode(text)).toString().substring(0, 16);
 
+  /// 這句台詞有沒有烤好的音檔（沒有的話 speak 會靜音；呼叫端可據此改用別的念法）。
+  bool hasVoice(String text) => voiceManifest.contains(_key(text));
+
   // ===================== 背景音樂 =====================
 
   /// 開始（或恢復）播放背景音樂。未啟用或缺檔則安靜略過。
