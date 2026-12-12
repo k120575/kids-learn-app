@@ -8,7 +8,8 @@
 新增/修改台詞後重跑即可（已存在的音檔會跳過）。
 
 換成 Gemini TTS（Kevin 2026-12-10 選定 Achernar，全 App 重錄）：
-    python tool/gen_voice.py --engine gemini [--limit N]
+    python tool/gen_voice.py --engine gemini [--batch] [--limit N] [--dry]
+--batch：一個請求念多句再依停頓切開（省請求數）；--limit：本次最多打幾次 TTS 請求；--dry：只算數量不錄。
 會把每一句用 Gemini 重錄並覆蓋 assets/voice 裡的 mp3；錄過的記在 tool/voice_engine.json，
 中斷後重跑會接著做。金鑰：環境變數 GEMINI_API_KEY 或 tool/secrets.env（要有付費額度，
 免費層每天約 10 次做不完）。可疑的音檔（長度跟字數對不上）會列在 build/voice_qa.txt。
@@ -19,6 +20,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import wave
@@ -292,6 +294,13 @@ GEMINI_STYLE = ("A warm, cheerful kindergarten teacher talking to a five-year-ol
 # Gemini 專用的字詞替換（子字串）：吉祥物「企企」是四聲，模型會念成大陸讀音三聲
 #（連讀變調聽起來像「奇企」），改餵同音的「氣氣」。Kevin 試聽確認正確。
 GEMINI_REPLACE = {"企企": "氣氣"}
+# Gemini 專用的整句替換（Kevin 2026-12-12 說用對照表處理）。這幾句沒有破音字，
+# 是短句被模型斷錯詞（找出門→「找 出門」）或開頭單字含糊帶過，聽寫一直不過。
+# 同樣的字加上引號把要強調的字框出來；雜湊仍用顯示字，聽寫比對只看漢字不受引號影響。
+GEMINI_PRONOUNCE = {
+    "找出門": "找出「門」",
+    "音往哪裡走": "「音」往哪裡走",
+}
 ENGINE_LOG = os.path.join(ROOT, "tool", "voice_engine.json")
 QA_FILE = os.path.join(ROOT, "build", "voice_qa.txt")
 FFMPEG = os.environ.get("FFMPEG", r"C:\src\ffmpeg\ffmpeg-8.1.1-essentials_build\bin\ffmpeg.exe")
@@ -324,10 +333,12 @@ def digits_to_zh(t: str) -> str:
 
 def gemini_text(t: str) -> str:
     """實際餵給 Gemini 的文字（破音字、企企的同音字替換）。"""
-    src = PRONOUNCE.get(t, t)
+    src = GEMINI_PRONOUNCE.get(t, PRONOUNCE.get(t, t))
     for a, b in GEMINI_REPLACE.items():
         src = src.replace(a, b)
-    return src
+    import re
+    src = re.sub(r"(\d)\s*-\s*(\d)", r"\1到\2", src)  # 「4-5 歲」念「四到五歲」
+    return digits_to_zh(src)  # 批次裡阿拉伯數字會被逐位念（23→二三），一律餵國字
 
 
 # ---- 錄完自動聽寫比對：模型偶爾會多念、漏念或自己改句子，光看長度抓不到 ----
@@ -342,14 +353,17 @@ def transcribe(key: str, wav_bytes: bytes) -> str:
         {"inlineData": {"mimeType": "audio/wav", "data": base64.b64encode(wav_bytes).decode()}}]}],
         "generationConfig": {"temperature": 0}}
     last = None
-    for m in ASR_MODELS:
+    for m in ASR_MODELS + ASR_MODELS:
         try:
             req = urllib.request.Request(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
                 data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": key})
             with urllib.request.urlopen(req, timeout=90) as res:
                 r = json.loads(res.read())
-            return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"]).strip()
+            heard = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"]).strip()
+            if "音檔" in heard or "音訊" in heard:  # 「您並未提供音檔…」是聽寫失敗，不是念錯
+                raise RuntimeError("聽寫模型沒收到音檔")
+            return heard
         except Exception as e:  # noqa: BLE001 — 換下一個模型
             last = e
     raise RuntimeError(f"聽寫失敗：{last}")
@@ -450,6 +464,7 @@ def to_mp3(pcm: bytes, rate: int, path: str):
 
 def _synth_retry(vs, key, text, style):
     """打 TTS；限流或暫時性錯誤就等一下重試。額度用完（402）等其他錯誤直接往外丟。"""
+    _take_budget()
     for attempt in range(6):
         try:
             return vs.synth(key, GEMINI_MODEL, GEMINI_VOICE, text, style)
@@ -511,11 +526,169 @@ def _job_math(vs, key, n, op, keep):
     return [], f"{text} 錄 6 次都不合格（{why}）"
 
 
-def main_gemini(limit: int):
+# ---- 批次錄：一個請求念多句，再依句間停頓切開（每天只有 100 次請求，Kevin 2026-12-11 試聽後選批次）----
+BATCH_STYLE = (" The text is a list of separate, unrelated lines, one per line. "
+               "Say each line as its own standalone utterance with fresh, full energy, as if it were "
+               "the only thing you are saying, and stay silent for {gap} between lines. "
+               "Do not let the energy or pitch drop on later lines. Say every line exactly once, in order.")
+LINE_BATCH_STYLE = GEMINI_STYLE + BATCH_STYLE.format(gap="a full second")
+MATH_BATCH_STYLE = MATH_STYLE + BATCH_STYLE.format(gap="two full seconds")
+LINE_BATCH_SIZES = (8, 4)  # 先 8 句一批；沒過的改 4 句一批；再沒過才一句一個請求
+MATH_BATCH_SIZES = (5,)
+MIN_LINE_GAP_SEC = 0.5     # 句間停頓至少要這麼長，才敢當成切點
+
+
+class BudgetDone(Exception):
+    """本次執行允許的 TTS 請求數用完了。"""
+
+
+_budget = {"left": None, "used": 0}
+_budget_lock = threading.Lock()
+
+
+def _take_budget():
+    with _budget_lock:
+        if _budget["left"] is not None:
+            if _budget["left"] <= 0:
+                raise BudgetDone()
+            _budget["left"] -= 1
+        _budget["used"] += 1
+
+
+def split_n(wav_bytes: bytes, n: int):
+    """依最長的 n-1 個停頓切成 n 段。回傳 ([未整理的取樣陣列 x n], rate, 說明)；切不開回傳 (None, rate, 原因)。"""
+    import numpy as np
+    x, rate = _read_wav(wav_bytes)
+    win = int(rate * 0.02)
+    peak = float(np.abs(x).max()) or 1.0
+    env = np.array([np.abs(x[i:i + win]).max() for i in range(0, len(x) - win, win)])
+    loud = env > peak * 0.03
+    idx = np.where(loud)[0]
+    if not len(idx):
+        return None, rate, "整段靜音"
+    s, e = int(idx[0]), int(idx[-1])
+    if n == 1:
+        return [x[max(0, s * win - win): (e + 1) * win + win].copy()], rate, ""
+    gaps, i = [], s
+    while i <= e:
+        if not loud[i]:
+            j = i
+            while not loud[j]:
+                j += 1
+            gaps.append((j - i, i, j))
+            i = j
+        else:
+            i += 1
+    gaps.sort(reverse=True)
+    if len(gaps) < n - 1:
+        return None, rate, f"只找到 {len(gaps)} 個停頓，需要 {n - 1} 個"
+    cuts = sorted(gaps[:n - 1], key=lambda t: t[1])
+    shortest = min(g[0] for g in cuts) * 0.02
+    nxt = gaps[n - 1][0] * 0.02 if len(gaps) > n - 1 else 0.0
+    info = f"句間停頓最短 {shortest:.2f}s，句內最長空隙 {nxt:.2f}s"
+    if shortest < MIN_LINE_GAP_SEC or shortest < nxt * 1.5:
+        return None, rate, "句間停頓不夠明顯（" + info + "）"
+    bounds = [s] + [v for g in cuts for v in (g[1], g[2])] + [e + 1]
+    m_head, m_tail = int(rate * 0.02), int(rate * 0.03)
+    return [x[max(0, bounds[2 * k] * win - m_head): bounds[2 * k + 1] * win + m_tail].copy()
+            for k in range(n)], rate, info
+
+
+def _raw_wav(vs, x, rate) -> bytes:
+    import numpy as np
+    return vs.to_wav(x.astype(np.int16).tobytes(), rate)
+
+
+REJECT_DIR = os.path.join(ROOT, "build", "voice_rejects")
+
+
+def _keep_reject(vs, t, heard, x, rate):
+    """聽寫沒過的片段留一份：聽寫對短句常聽錯，讓人耳判斷是真的念錯還是誤判。"""
+    import re
+    os.makedirs(REJECT_DIR, exist_ok=True)
+    name = re.sub(r'[\\/:*?"<>|\s]', "", f"{t}_聽成_{heard}")[:40]
+    with open(os.path.join(REJECT_DIR, name + ".wav"), "wb") as f:
+        f.write(_raw_wav(vs, x, rate))
+
+
+def _job_line_batch(vs, key, lines):
+    """多句一次錄。回傳 (錄成的片段, 沒過要重來的台詞, 說明)。"""
+    srcs = [gemini_text(t) for t in lines]
+    wav = _synth_retry(vs, key, "\n".join(srcs), LINE_BATCH_STYLE)
+    raws, rate, info = split_n(wav, len(lines))
+    if raws is None:
+        return [], list(lines), info
+    pieces, redo, bad = [], [], []
+    for t, src, x in zip(lines, srcs, raws):
+        if sound_key(src):  # 純注音等沒有漢字的台詞無法用聽寫比對
+            heard = transcribe(key, _raw_wav(vs, x, rate))
+            if not heard_ok(src, heard):
+                redo.append(t)
+                bad.append(f"{t}→「{heard}」")
+                _keep_reject(vs, t, heard, x, rate)
+                continue
+        pieces.append((t, *_finish(x, rate)))
+    return pieces, redo, ("聽寫不符 " + "、".join(bad)) if bad else ""
+
+
+def _math_pieces(vs, key, wav, n, op, keep):
+    """檢查一句「N，{op}N，等於多少？」並切三段。回傳 (片段, 不合格原因)。"""
+    z = zh_num(n)
+    text = f"{z}，{op}{z}，等於多少？"
+    heard = transcribe(key, wav)
+    if not heard_ok(text, heard):
+        return [], f"聽寫不符：「{heard}」"
+    segs, info = split3(wav)
+    if segs is None:
+        return [], info
+    # 每段長度要跟字數相稱（切錯位置時某一段會特別長或特別短）
+    counts = (len(z), len(op) + len(z), 4)
+    if any(not (0.12 <= seg[2] / c <= 0.7) for seg, c in zip(segs, counts)):
+        return [], "段落長度異常 " + "/".join(f"{seg[2]:.2f}" for seg in segs)
+    return [(k, *segs[i]) for i, k in keep.items()], ""
+
+
+def _job_math_batch(vs, key, items):
+    """多句算式一次錄；items 是 [(n, op, keep)]。回傳 (片段, 沒過的 items, 說明)。"""
+    text = "\n".join(f"{zh_num(n)}，{op}{zh_num(n)}，等於多少？" for n, op, _ in items)
+    wav = _synth_retry(vs, key, text, MATH_BATCH_STYLE)
+    raws, rate, info = split_n(wav, len(items))
+    if raws is None:
+        return [], list(items), info
+    pieces, redo, bad = [], [], []
+    for item, x in zip(items, raws):
+        got, why = _math_pieces(vs, key, _raw_wav(vs, x, rate), *item)
+        if got:
+            pieces += got
+        else:
+            redo.append(item)
+            bad.append(f"{item[0]}{item[1]}（{why}）")
+    return pieces, redo, "；".join(bad)
+
+
+def _job_line_single(vs, key, t):
+    pieces, note = _job_line(vs, key, t)
+    if note:  # 三次都聽寫不符：模型會把短句念成別的話（找出星→「找出形狀吧」），不採用，留舊音檔
+        _keep_reject(vs, t, note, *_pcm_array(pieces[0]))
+        return [], [t], note
+    return pieces, [], note
+
+
+def _pcm_array(piece):
+    import numpy as np
+    _, pcm, rate, _ = piece
+    return np.frombuffer(pcm, dtype=np.int16).astype(np.float64), rate
+
+
+def _job_math_single(vs, key, item):
+    pieces, note = _job_math(vs, key, *item)
+    return pieces, ([] if pieces else [item]), note
+
+
+def main_gemini(limit: int, batch: bool, dry: bool):
     from concurrent.futures import ThreadPoolExecutor, as_completed
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import voice_sample as vs  # 共用 Interactions API 呼叫
-    key = vs.api_key()
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.dirname(QA_FILE), exist_ok=True)
     done = {}
@@ -527,56 +700,92 @@ def main_gemini(limit: int):
     def need(t):
         return done.get(h(t), {}).get("engine") != tag
 
-    jobs = []  # (說明, 函式, 參數)
-    for t in dict.fromkeys(LINES):
-        if need(t):
-            jobs.append((t, _job_line, (t,)))
+    lines = [t for t in dict.fromkeys(LINES) if need(t)]
+    maths = []  # (n, op, keep)
     for n in range(1, MATH_MAX + 1):
         keep = {0: f"算式:{n}", 1: f"算式:加{n}"}
         if n == 10:
             keep[2] = MATH_EQ
         keep = {i: k for i, k in keep.items() if need(k)}
         if keep:
-            jobs.append((f"{n}加", _job_math, (n, "加", keep)))
+            maths.append((n, "加", keep))
         if need(f"算式:減{n}"):
-            jobs.append((f"{n}減", _job_math, (n, "減", {1: f"算式:減{n}"})))
+            maths.append((n, "減", {1: f"算式:減{n}"}))
     for n in range(1, 11):
         if need(f"算式:乘以{n}"):
-            jobs.append((f"{n}乘以", _job_math, (n, "乘以", {1: f"算式:乘以{n}"})))
-    if limit:
-        jobs = jobs[:limit]
-    print(f"待錄 {len(jobs)} 筆請求（一般台詞 {len(set(LINES))} 句＋算式片段 {len(MATH_PIECES)} 段，已錄的會跳過）")
+            maths.append((n, "乘以", {1: f"算式:乘以{n}"}))
 
-    notes, failed, n_done = [], [], 0
+    def chunks(seq, size):
+        return [seq[i:i + size] for i in range(0, len(seq), size)]
+
+    line_sizes = LINE_BATCH_SIZES if batch else ()
+    math_sizes = MATH_BATCH_SIZES if batch else ()
+    first = (len(chunks(lines, line_sizes[0])) if line_sizes else len(lines)) + \
+            (len(chunks(maths, math_sizes[0])) if math_sizes else len(maths))
+    print(f"待錄：一般台詞 {len(lines)} 句、算式 {len(maths)} 句（全部共 {len(set(LINES))} 句＋{len(MATH_PIECES)} 段，已錄的跳過）")
+    print(f"第一輪要 {first} 次 TTS 請求（沒過的重錄另計）；本次上限 {limit or '不限'} 次")
+    if dry:
+        return
+    key = vs.api_key()
+    _budget["left"] = limit or None
+
+    notes, failed, stats = [], [], {"ok": 0, "stop": False}
     workers = int(os.environ.get("VOICE_WORKERS", "4"))
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(fn, vs, key, *args): label for label, fn, args in jobs}
-        for fut in as_completed(futs):
-            label = futs[fut]
-            try:
-                pieces, note = fut.result()
-            except Exception as e:  # noqa: BLE001 — 單筆失敗不要拖垮整批
-                failed.append(f"{label}\t{e}")
-                print(f"失敗 {label}: {e}")
-                if "402" in str(e):  # 額度用完：後面全部都會失敗，直接收工
-                    for other in futs:
-                        other.cancel()
-                    break
-                continue
-            for t, pcm, rate, spoken in pieces:
-                to_mp3(pcm, rate, os.path.join(OUT, h(t) + ".mp3"))
-                done[h(t)] = {"engine": tag, "text": t, "sec": round(spoken, 2)}
-            if note:
-                (notes if pieces else failed).append(f"{label}\t{note}")
-            n_done += 1
-            _save_log(done)  # 每筆都存：中斷時已錄好的不用重錄
-            print(f"  {time.strftime('%H:%M:%S')} {n_done}/{len(jobs)} {label}" + (f"  ⚠ {note}" if note else ""), flush=True)
+
+    def run(jobs, final):
+        """jobs: [(說明, 函式, 參數)]；回傳沒過、要進下一輪的項目。final=True 時沒過的記進 failed。"""
+        redo_all = []
+        if stats["stop"] or not jobs:
+            return redo_all
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(fn, vs, key, arg): label for label, fn, arg in jobs}
+            for fut in as_completed(futs):
+                label = futs[fut]
+                try:
+                    pieces, redo, note = fut.result()
+                except BudgetDone:
+                    stats["stop"] = True
+                    continue
+                except Exception as e:  # noqa: BLE001 — 單筆失敗不要拖垮整批
+                    failed.append(f"{label}\t{e}")
+                    print(f"失敗 {label}: {e}", flush=True)
+                    if "402" in str(e) or "429" in str(e):  # 額度用完：後面全部都會失敗，直接收工
+                        stats["stop"] = True
+                        _budget["left"] = 0
+                    continue
+                for t, pcm, rate, spoken in pieces:
+                    to_mp3(pcm, rate, os.path.join(OUT, h(t) + ".mp3"))
+                    done[h(t)] = {"engine": tag, "text": t, "sec": round(spoken, 2)}
+                    stats["ok"] += 1
+                redo_all += redo
+                if note:
+                    (failed if final and redo else notes).append(f"{label}\t{note}")
+                _save_log(done)  # 每筆都存：中斷時已錄好的不用重錄
+                print(f"  {time.strftime('%H:%M:%S')} 已用 {_budget['used']} 次｜{label}：錄成 {len(pieces)}、重來 {len(redo)}"
+                      + (f"  ⚠ {note}" if note else ""), flush=True)
+        return redo_all
+
+    def label_of(group):
+        return f"{group[0]}…等{len(group)}句" if len(group) > 1 else str(group[0])
+
+    pend = sorted(lines, key=len)  # 長度相近的排一起，句間停頓比較好認
+    for size in line_sizes:
+        pend = run([(label_of(g), _job_line_batch, g) for g in chunks(pend, size)], False)
+    run([(t, _job_line_single, t) for t in pend], True)
+
+    pend = maths
+    for size in math_sizes:
+        pend = run([(f"算式 {g[0][0]}{g[0][1]}…等{len(g)}句", _job_math_batch, g) for g in chunks(pend, size)], False)
+    run([(f"{it[0]}{it[1]}", _job_math_single, it) for it in pend], True)
+
     _save_log(done)
     with open(QA_FILE, "w", encoding="utf-8") as f:
         f.write("# 沒錄成功（App 會退回舊音檔／舊念法）\n" + "\n".join(failed) + "\n")
-        f.write("# 錄了但聽寫對不上（多半是同音字或辨識誤差，請抽聽）\n" + "\n".join(notes) + "\n")
+        f.write("# 過程中對不上而重錄過的（最後版本已通過聽寫，仍建議抽聽）\n" + "\n".join(notes) + "\n")
     write_manifest([h(t) for t in list(LINES) + MATH_PIECES])
-    print(f"完成 {n_done}/{len(jobs)} 筆；沒錄成功 {len(failed)}、聽寫對不上 {len(notes)}（清單：{QA_FILE}）")
+    left = sum(1 for t in dict.fromkeys(list(LINES) + MATH_PIECES) if need(t))
+    print(f"本次用了 {_budget['used']} 次 TTS 請求，錄成 {stats['ok']} 段；還剩 {left} 段沒錄"
+          + ("（請求上限或額度用完，下次接著錄）" if stats["stop"] else "") + f"。清單：{QA_FILE}")
 
 
 def _save_log(done):
@@ -620,6 +829,6 @@ async def main():
 if __name__ == "__main__":
     if "--engine" in sys.argv and sys.argv[sys.argv.index("--engine") + 1] == "gemini":
         lim = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 0
-        main_gemini(lim)
+        main_gemini(lim, "--batch" in sys.argv, "--dry" in sys.argv)
     else:
         asyncio.run(main())
