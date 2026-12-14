@@ -499,7 +499,57 @@ def _job_line(vs, key, t):
     return [(t, pcm, rate, spoken)], note
 
 
-MATH_STYLE = GEMINI_STYLE + " Pause clearly, for about half a second, at every comma."
+MATH_STYLE = (GEMINI_STYLE + " Pause clearly, for about half a second, at every comma."
+              # Kevin 2026-12-14 抽聽：逗號前的字被拉長音（減5～1）、字中間有空隙（加～14）、有些整段偏慢
+              " Say each number and each operator crisply at an even, steady speed: never stretch or "
+              "drag the last syllable before a comma, and never pause inside a number or between "
+              "the operator and its number.")
+
+# 算式片段的品質檢查（Kevin 2026-12-14 抽聽後加）：比同類片段明顯長＝拉長音或偏慢；
+# 片段中間有明顯無聲空隙＝「加～14」這種斷開。不合格就重錄。
+PIECE_MAX_RATIO = 1.10   # 念話秒數不可超過同類（同運算、同字數）中位數的這個倍數
+PIECE_MAX_GAP_SEC = 0.12  # 片段中間的無聲空隙上限（塞音本身的閉塞約 0.05～0.08 秒）
+_piece_median = {}
+
+
+def _piece_class(k: str):
+    import re
+    m = re.match(r"算式:(加|減|乘以)?(\d+)$", k)
+    return ((m.group(1) or "", len(zh_num(int(m.group(2))))) if m else None)
+
+
+def _piece_bad(k: str, seg) -> str:
+    """算式片段太長或中間有空隙就回傳原因，合格回傳空字串。"""
+    import statistics
+    import numpy as np
+    c = _piece_class(k)
+    if c is None:
+        return ""
+    if not _piece_median and os.path.exists(ENGINE_LOG):
+        groups = {}
+        with open(ENGINE_LOG, encoding="utf-8") as f:
+            for v in json.load(f).values():
+                cc = _piece_class(v.get("text", ""))
+                if cc:
+                    groups.setdefault(cc, []).append(v["sec"])
+        _piece_median.update({cc: statistics.median(v) for cc, v in groups.items() if len(v) >= 5})
+    pcm, rate, spoken = seg
+    med = _piece_median.get(c)
+    if med and spoken > med * PIECE_MAX_RATIO:
+        return f"{k[3:]} 太長（{spoken:.2f}s，同類中位數 {med:.2f}s）"
+    x = np.frombuffer(pcm, dtype=np.int16).astype(np.float64)
+    x = x[:int(rate * spoken)]
+    win = int(rate * 0.01)
+    env = np.array([np.abs(x[i:i + win]).max() for i in range(0, len(x) - win, win)])
+    loud = env > (float(np.abs(x).max()) or 1.0) * 0.03
+    idx = np.where(loud)[0]
+    gap = run = 0
+    for v in loud[idx[0]: idx[-1] + 1] if len(idx) else []:
+        run = 0 if v else run + 1
+        gap = max(gap, run)
+    if gap * 0.01 > PIECE_MAX_GAP_SEC:
+        return f"{k[3:]} 中間有空隙（{gap * 0.01:.2f}s）"
+    return ""
 
 
 def _job_math(vs, key, n, op, keep):
@@ -521,6 +571,9 @@ def _job_math(vs, key, n, op, keep):
         counts = (len(z), len(op) + len(z), 4)
         if any(not (0.12 <= seg[2] / c <= 0.7) for seg, c in zip(segs, counts)):
             why = "段落長度異常 " + "/".join(f"{seg[2]:.2f}" for seg in segs)
+            continue
+        why = "；".join(filter(None, (_piece_bad(k, segs[i]) for i, k in keep.items())))
+        if why:
             continue
         return [(k, *segs[i]) for i, k in keep.items()], ""
     return [], f"{text} 錄 6 次都不合格（{why}）"
@@ -645,6 +698,9 @@ def _math_pieces(vs, key, wav, n, op, keep):
     counts = (len(z), len(op) + len(z), 4)
     if any(not (0.12 <= seg[2] / c <= 0.7) for seg, c in zip(segs, counts)):
         return [], "段落長度異常 " + "/".join(f"{seg[2]:.2f}" for seg in segs)
+    why = "；".join(filter(None, (_piece_bad(k, segs[i]) for i, k in keep.items())))
+    if why:
+        return [], why
     return [(k, *segs[i]) for i, k in keep.items()], ""
 
 

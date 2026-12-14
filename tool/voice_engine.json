@@ -4,6 +4,11 @@
 "sec": 1.09,
 "text": "算式:減88"
 },
+"0093c6eac0bbde38": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.35,
+"text": "算式:加53"
+},
 "00d3c51e31489140": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.01,
@@ -79,6 +84,11 @@
 "sec": 0.83,
 "text": "找出短"
 },
+"04cb569cc8b0b156": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.03,
+"text": "算式:加66"
+},
 "04e6ad891135d045": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.41,
@@ -134,6 +144,11 @@
 "sec": 1.25,
 "text": "算式:減80"
 },
+"071dfd2dc44657c3": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.91,
+"text": "算式:加5"
+},
 "072b030ba126b2f4": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.09,
@@ -174,6 +189,11 @@
 "sec": 2.13,
 "text": "太陽公公出來了"
 },
+"093ae25ec1cfb231": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.35,
+"text": "算式:減26"
+},
 "093e87dec556782e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.01,
@@ -188,6 +208,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.05,
 "text": "算式:加22"
+},
+"0a925efd50e1ee10": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.05,
+"text": "算式:加90"
 },
 "0a974b62b8bb6be2": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -223,6 +248,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.57,
 "text": "我跟著音樂跳舞"
+},
+"0bc6b98251beec50": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.87,
+"text": "算式:減100"
 },
 "0c25ddbcaf853b09": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -279,6 +309,11 @@
 "sec": 2.03,
 "text": "樹，要用哪個量詞？"
 },
+"0fc4bb5661b4b7c5": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.01,
+"text": "算式:減5"
+},
 "0ff41dac2f3575cd": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.01,
@@ -298,6 +333,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.13,
 "text": "汽車"
+},
+"11dae8db26722567": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.49,
+"text": "算式:加28"
 },
 "11f959aeb48326bf": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -328,6 +368,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.29,
 "text": "一共 5 個！"
+},
+"137861fc72c6bc41": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.25,
+"text": "算式:減28"
 },
 "1467670165d7b59e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -404,10 +449,20 @@
 "sec": 0.47,
 "text": "6"
 },
+"169951b119889890": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.83,
+"text": "算式:減85"
+},
 "16f75a64980dcaa3": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.97,
 "text": "我喜歡吃麵麵"
+},
+"16f87064efdf1c38": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.11,
+"text": "算式:25"
 },
 "17466036f9f4da8e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -418,6 +473,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.55,
 "text": "兔子愛吃紅蘿蔔"
+},
+"17d945046081203a": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.91,
+"text": "算式:加100"
 },
 "17e62166fc8586df": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -504,6 +564,11 @@
 "sec": 1.27,
 "text": "我自己洗手"
 },
+"1b5bd450b2c3165d": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.17,
+"text": "算式:85"
+},
 "1b754d9d0d7ffd03": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.02,
@@ -513,6 +578,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.95,
 "text": "算式:61"
+},
+"1c2e144d8625e58a": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.99,
+"text": "算式:減99"
 },
 "1c383cd30b7c298a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -543,6 +613,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.13,
 "text": "小狗在啃骨頭"
+},
+"1f594c7add84c830": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.17,
+"text": "算式:83"
 },
 "1ff1de774005f8da": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -634,6 +709,11 @@
 "sec": 1.13,
 "text": "算式:加74"
 },
+"2618f77c223e2376": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.47,
+"text": "算式:減36"
+},
 "2647c339750f6160": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.17,
@@ -719,6 +799,11 @@
 "sec": 1.17,
 "text": "算式:減32"
 },
+"29176a5e8cf4c0d2": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.07,
+"text": "算式:76"
+},
 "2a38a4a9316c49e5": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.11,
@@ -728,6 +813,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.21,
 "text": "找出企鵝"
+},
+"2a698697ccdcbeba": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.74,
+"text": "找出門"
 },
 "2a897aefbad8df43": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -768,6 +858,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.89,
 "text": "謝謝你願意幫助我"
+},
+"2ea7cd3740167fb9": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.01,
+"text": "算式:加69"
 },
 "2f067d90ee317b1e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -838,6 +933,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.33,
 "text": "算式:減48"
+},
+"3228a5c5fd633963": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.39,
+"text": "算式:減58"
 },
 "32586804319c0fbd": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -964,6 +1064,11 @@
 "sec": 1.55,
 "text": "找出看"
 },
+"363a7cf7082b11f5": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.41,
+"text": "算式:減23"
+},
 "36875be2130a1cd2": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.37,
@@ -1029,6 +1134,16 @@
 "sec": 1.01,
 "text": "找出兄"
 },
+"396704a7e58edfc5": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.77,
+"text": "算式:93"
+},
+"3a06fac666d5844a": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.71,
+"text": "算式:15"
+},
 "3a55488b6540cad1": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.39,
@@ -1048,6 +1163,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.31,
 "text": "反義詞"
+},
+"3c0106b9e797cf32": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.27,
+"text": "算式:加59"
 },
 "3c17617d5b6c920b": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -1088,6 +1208,21 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.25,
 "text": "找出東"
+},
+"3d2975117bae7e5d": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.47,
+"text": "算式:減47"
+},
+"3d56c908b7b8237e": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.57,
+"text": "算式:加87"
+},
+"3db81303224d8fb8": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.47,
+"text": "算式:乘以9"
 },
 "3e17113e87ff23b7": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -1199,6 +1334,11 @@
 "sec": 1.43,
 "text": "算式:減33"
 },
+"43d6edd86a11be26": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.39,
+"text": "算式:加24"
+},
 "43ec517d68b6edd3": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.75,
@@ -1243,6 +1383,16 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.95,
 "text": "9"
+},
+"46286d5c6ca4cf6a": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.57,
+"text": "算式:減86"
+},
+"466b553562c49366": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.87,
+"text": "算式:減15"
 },
 "468e34b59a7d3600": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -1374,10 +1524,20 @@
 "sec": 0.55,
 "text": "兔子"
 },
+"4c26375693f90523": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.49,
+"text": "算式:加25"
+},
 "4c33f0b5d4422734": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.05,
 "text": "找出熱的相反"
+},
+"4cd439a9c19209ad": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.43,
+"text": "算式:加37"
 },
 "4cd92360714acc0c": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -1408,6 +1568,16 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.93,
 "text": "算式:減12"
+},
+"4dd853594e705978": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.57,
+"text": "算式:100"
+},
+"4df025510952e4fe": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.41,
+"text": "算式:加27"
 },
 "4e0022755aef91ea": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -1679,6 +1849,11 @@
 "sec": 2.89,
 "text": "『肉』開頭的注音是哪一個？"
 },
+"5bb7553be270377e": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.05,
+"text": "算式:26"
+},
 "5c4fd4e66d9f6486": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.83,
@@ -1723,6 +1898,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.51,
 "text": "『船』開頭的注音是哪一個？"
+},
+"5ee0603be0a2d630": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.57,
+"text": "算式:加83"
 },
 "5f024c07f43cd10f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -1914,6 +2094,11 @@
 "sec": 2.0,
 "text": "找出對的相反"
 },
+"691d6fc6b5fd6d4e": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.55,
+"text": "算式:減83"
+},
 "6956ec935fcf148d": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.43,
@@ -1939,10 +2124,20 @@
 "sec": 0.33,
 "text": "算式:1"
 },
+"6a587716ef16d0fd": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.41,
+"text": "算式:減103"
+},
 "6a853ca9996f364a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.93,
 "text": "馬"
+},
+"6a8f3a7117ec917a": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.07,
+"text": "算式:28"
 },
 "6aad120f5f70c4b0": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -1958,6 +2153,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.33,
 "text": "貼紙簿"
+},
+"6b62364e6d139107": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.03,
+"text": "算式:37"
 },
 "6b64523a3ca4229f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2058,6 +2258,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.29,
 "text": "29"
+},
+"6eb8e0f21a7d5a4e": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.85,
+"text": "算式:65"
 },
 "6ec9d606ef873ceb": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2239,6 +2444,11 @@
 "sec": 1.13,
 "text": "算式:加48"
 },
+"78a4f55b2f12d8e6": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.13,
+"text": "算式:減65"
+},
 "78c23cebb86f5ccc": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.61,
@@ -2280,6 +2490,11 @@
 "sec": 1.59,
 "text": "算式:減18"
 },
+"7beac431db68980a": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.97,
+"text": "算式:加93"
+},
 "7c043c264edb2f2e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.47,
@@ -2315,6 +2530,16 @@
 "sec": 3.95,
 "text": "看看完成圖，把每一塊拼回正確的位置！"
 },
+"7c4bbc4387c02d9e": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.29,
+"text": "算式:減87"
+},
+"7c9d27cce2a33b8e": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.29,
+"text": "算式:加78"
+},
 "7cbbc409ec990f19": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.15,
@@ -2329,6 +2554,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.45,
 "text": "找出晚"
+},
+"7d22e5e9522552c3": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.23,
+"text": "算式:加76"
 },
 "7d90ab2d9a382a47": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2359,6 +2589,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.47,
 "text": "鑰匙，要用哪個量詞？"
+},
+"7f048d3a4137ad63": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.11,
+"text": "算式:87"
 },
 "7f39f8317fbdb198": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2415,6 +2650,11 @@
 "sec": 1.11,
 "text": "一共 7 個！"
 },
+"81ea04239526fc8c": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.07,
+"text": "算式:加65"
+},
 "820c38351c6dcc35": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.27,
@@ -2424,6 +2664,16 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.43,
 "text": "接下去是什麼？"
+},
+"8267952b4284b438": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.61,
+"text": "算式:減63"
+},
+"82981fc0adbdf9a7": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.17,
+"text": "算式:86"
 },
 "831d5cdb38287c40": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2480,6 +2730,11 @@
 "sec": 1.05,
 "text": "90"
 },
+"86232171abd9ec28": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.29,
+"text": "算式:加94"
+},
 "86fa9c82d812904e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.07,
@@ -2535,6 +2790,11 @@
 "sec": 2.59,
 "text": "房子，要用哪個量詞？"
 },
+"887a390ff298ca40": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.61,
+"text": "算式:減53"
+},
 "88881008b4216cf6": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 3.59,
@@ -2580,6 +2840,11 @@
 "sec": 1.81,
 "text": "找出開的相反"
 },
+"8b93322316ab2c42": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.33,
+"text": "算式:減70"
+},
 "8c54ac485b6add69": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.91,
@@ -2609,6 +2874,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.23,
 "text": "找出難過的相反"
+},
+"8dc922ede6602426": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.95,
+"text": "算式:加15"
 },
 "8ddc7721027fb06f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2730,10 +3000,20 @@
 "sec": 1.81,
 "text": "我最喜歡畫畫了"
 },
+"9428af1ead2929fc": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.29,
+"text": "算式:減38"
+},
 "94837f884b20a9ad": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.59,
 "text": "門"
+},
+"94c74c8be24a2e95": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.27,
+"text": "算式:加26"
 },
 "94dddd6280fdb617": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2800,6 +3080,11 @@
 "sec": 1.29,
 "text": "找出氣球"
 },
+"98c779ae25a4feed": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.25,
+"text": "算式:30"
+},
 "98dce83da57b0395": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.21,
@@ -2835,6 +3120,11 @@
 "sec": 1.53,
 "text": "算式:加106"
 },
+"996eb826d02beb55": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.91,
+"text": "算式:加30"
+},
 "99ad3689ba277f25": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.73,
@@ -2844,6 +3134,21 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.69,
 "text": "52"
+},
+"9a42669306dad26b": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.21,
+"text": "算式:減98"
+},
+"9a5433a2b3a7e23f": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.31,
+"text": "算式:減25"
+},
+"9afeef02c5fa18a4": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.05,
+"text": "算式:51"
 },
 "9b58110e9f4abf37": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2880,6 +3185,16 @@
 "sec": 1.57,
 "text": "找出指南針"
 },
+"9d38494a2f6fbc52": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.15,
+"text": "算式:乘以1"
+},
+"9d5a9ae781bb2fda": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.05,
+"text": "算式:減92"
+},
 "9d8788d0ad2680af": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.95,
@@ -2909,6 +3224,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.19,
 "text": "算式:減14"
+},
+"9f2dcbc151dca62b": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.81,
+"text": "算式:69"
 },
 "9f61408e3afb633e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3060,6 +3380,11 @@
 "sec": 1.79,
 "text": "我洗一個香香的澡"
 },
+"a5fd73c2442f5592": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.99,
+"text": "算式:94"
+},
 "a684eceee76fc522": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.72,
@@ -3124,6 +3449,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.27,
 "text": "找出太陽"
+},
+"aa97e755a7a142d9": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.97,
+"text": "算式:95"
 },
 "aab3238922bcc25a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3235,6 +3565,11 @@
 "sec": 0.87,
 "text": "74"
 },
+"ad67dcab55f65d7b": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.81,
+"text": "算式:66"
+},
 "ad7aa7ed2c3828ca": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.13,
@@ -3244,6 +3579,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.35,
 "text": "找出大"
+},
+"ae36ece0b2fc5163": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.39,
+"text": "算式:減93"
 },
 "ae9290a5afea9657": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3280,10 +3620,20 @@
 "sec": 2.27,
 "text": "我長大想要當醫生"
 },
+"b0f1ff260d2fe8d6": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.01,
+"text": "算式:14"
+},
 "b1135f850c8f0292": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.29,
 "text": "形狀配對"
+},
+"b12b2c21d62f0135": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.93,
+"text": "算式:加52"
 },
 "b12f1b342afed704": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3480,6 +3830,11 @@
 "sec": 2.91,
 "text": "看著鏡子，把另一半補成一樣！"
 },
+"bad9a76e972578c7": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.23,
+"text": "算式:50"
+},
 "bb1aebfa3cd18e8e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.15,
@@ -3520,6 +3875,11 @@
 "sec": 0.87,
 "text": "找出樹"
 },
+"bdb64efab83a4917": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.43,
+"text": "算式:5"
+},
 "be42b7bb36faa685": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 3.41,
@@ -3540,10 +3900,20 @@
 "sec": 0.81,
 "text": "算式:67"
 },
+"bf1aa1f2b3c0fb18": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.11,
+"text": "算式:乘以7"
+},
 "bf390bbe31e31bf7": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.59,
 "text": "『糖』開頭的注音是哪一個？"
+},
+"bf8142fd8cdcc18d": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.29,
+"text": "算式:加70"
 },
 "bfa7f8d239c4aeef": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3619,6 +3989,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.05,
 "text": "找出披薩"
+},
+"c24eb6bba420a74a": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.71,
+"text": "算式:減64"
 },
 "c26c552fa84c6665": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3719,6 +4094,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.09,
 "text": "算式:減89"
+},
+"c5ee4d8bb0fafa60": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.99,
+"text": "算式:59"
 },
 "c6105c6d9926dba5": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3851,6 +4231,11 @@
 "sec": 2.26,
 "text": "仔細聽，記住順序！"
 },
+"cc8391ad7a2193bd": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.85,
+"text": "算式:52"
+},
 "cc977e7a9de7c8b6": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.22,
@@ -3886,6 +4271,11 @@
 "sec": 0.95,
 "text": "算式:62"
 },
+"ced875ee7685f9df": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.19,
+"text": "算式:減69"
+},
 "cee12444b5c3e223": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.33,
@@ -3895,6 +4285,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.45,
 "text": "我喝一杯牛奶"
+},
+"cfb32ff666ba4bb2": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.05,
+"text": "算式:減73"
 },
 "d004dc0190f2cbb2": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3920,6 +4315,16 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.16,
 "text": "找出蛋糕"
+},
+"d112abba41df9091": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.09,
+"text": "算式:減24"
+},
+"d12bb6ab94d7a45e": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.13,
+"text": "算式:乘以10"
 },
 "d1453f79be52af0a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3981,6 +4386,11 @@
 "sec": 1.53,
 "text": "找出火箭"
 },
+"d46ce7572eaf5f06": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.45,
+"text": "算式:105"
+},
 "d47cb300ca91fb86": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.21,
@@ -3996,10 +4406,20 @@
 "sec": 1.03,
 "text": "算式:加71"
 },
+"d4d769961aaa2ed5": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.33,
+"text": "算式:加95"
+},
 "d528a8b2dfc593a3": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 5.96,
 "text": "一個長長的音，點一個音符；兩個短短的音，點兩個音符！"
+},
+"d57259d0872d17de": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.31,
+"text": "算式:加105"
 },
 "d60432d5fc4e36cd": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4066,6 +4486,11 @@
 "sec": 1.27,
 "text": "找出跳"
 },
+"d9154d6835a54e76": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.33,
+"text": "算式:減94"
+},
 "d93c3940d3e2bf8e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.85,
@@ -4075,6 +4500,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.55,
 "text": "『臉』開頭的注音是哪一個？"
+},
+"d950648c7ccaaafb": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.33,
+"text": "算式:減105"
 },
 "d985f6cdd0a5b353": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4090,6 +4520,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.11,
 "text": "46"
+},
+"d9eae475224ebcf0": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.75,
+"text": "算式:90"
 },
 "da0135f7992e410d": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4115,6 +4550,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.61,
 "text": "3-4 歲"
+},
+"db777f1251299065": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.11,
+"text": "算式:加51"
 },
 "db7f1414ee84819b": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4291,6 +4731,11 @@
 "sec": 1.03,
 "text": "5"
 },
+"e5129659ef6f428c": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.95,
+"text": "算式:24"
+},
 "e54e1a2cf2fdea9e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 5.93,
@@ -4346,10 +4791,20 @@
 "sec": 0.91,
 "text": "算式:減17"
 },
+"e8e7df505b87d84d": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.45,
+"text": "算式:乘以8"
+},
 "e8fcb8b7ad1d4e24": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.81,
 "text": "ㄋㄜ"
+},
+"e9ca6d1db69544fc": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.21,
+"text": "算式:減13"
 },
 "e9cc9b880daf2f77": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4410,6 +4865,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.43,
 "text": "我是一個乖寶寶"
+},
+"eb4be25597d2da33": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.33,
+"text": "算式:減107"
 },
 "eb97c4260910e9c8": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4476,6 +4936,11 @@
 "sec": 1.17,
 "text": "找出小貓"
 },
+"ef87014fe4c2f635": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.47,
+"text": "算式:加103"
+},
 "efc9276f15f4b12f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.85,
@@ -4505,6 +4970,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.85,
 "text": "ㄈㄛ"
+},
+"f1f261bf5625b4e5": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.99,
+"text": "算式:64"
 },
 "f20184d10653021c": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4546,10 +5016,20 @@
 "sec": 0.67,
 "text": "蘋果"
 },
+"f396e408d070eac7": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.53,
+"text": "算式:加86"
+},
 "f3ba9792fb35d025": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.75,
 "text": "找出關的相反"
+},
+"f3c02d09558682ed": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.31,
+"text": "算式:加64"
 },
 "f3f4bf4a6dd4a454": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4606,10 +5086,20 @@
 "sec": 2.41,
 "text": "找出規律，補上空格！"
 },
+"f6b939b71dceb3e4": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.07,
+"text": "算式:27"
+},
 "f7177163c833dff4": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.07,
 "text": "44"
+},
+"f75e78a864688922": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.31,
+"text": "算式:減95"
 },
 "f7bc5cb45daf1e1e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4645,6 +5135,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.39,
 "text": "算式:加61"
+},
+"f92365b9c0691759": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.05,
+"text": "算式:80"
 },
 "f951103014023f24": {
 "engine": "gemini-3.8-flash-tts/Achernar",
