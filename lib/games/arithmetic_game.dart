@@ -46,6 +46,7 @@ class ArithmeticGame extends StatefulWidget {
 class _ArithmeticGameState extends State<ArithmeticGame> {
   final Random _rng = Random();
   late _Q _q;
+  late _Q _nextQ; // 先出好下一題，語音才能提早下載
   int _i = 0;
   bool _lock = true; // 一進關就鎖住（連念關卡名稱的時間也算），題目念完才開放作答
   bool _success = false;
@@ -66,6 +67,7 @@ class _ArithmeticGameState extends State<ArithmeticGame> {
         ? 10
         : (level == 1 ? widget.maxValue : widget.maxValue + 10);
     _q = _gen();
+    _nextQ = _gen();
     WidgetsBinding.instance.addPostFrameCallback((_) => _readQuestion());
   }
 
@@ -81,15 +83,20 @@ class _ArithmeticGameState extends State<ArithmeticGame> {
     final AudioService a = AudioService.instance;
     // 要在等待之前就鎖：否則關卡名稱還在念時就能點答案，跟後面的念題互相打斷。
     setState(() => _lock = true);
+    // 趁關卡名稱還在念就開始下載整題語音；全部到齊才念，避免只念到半題。
+    final Future<bool> loading = a.preloadVoices(_parts(_q));
     await a.waitUntilVoiceIdle(); // 先讓關卡名稱念完，再開始念算式
+    final bool ready = await loading;
     if (!mounted) return; // 等待時若已離開關卡，別再念題（避免退出後仍念到結束）
+    if (!ready) {
+      // 網路不通：整題不念（畫面上有算式），開放作答；按喇叭可以再試一次。
+      setState(() => _lock = false);
+      return;
+    }
+    unawaited(a.preloadVoices(_parts(_nextQ))); // 先備好下一題
     // 三段念法：「47」＋「加25」＋「等於多少？」。
     // 片段是從完整句子的錄音切下來的，接起來比舊的四段自然；音檔還沒錄到就退回舊念法。
-    final List<String> parts = <String>[
-      '算式:${_q.a}',
-      '算式:${_q.add ? '加' : '減'}${_q.b}',
-      '算式:等於多少？',
-    ];
+    final List<String> parts = _parts(_q);
     if (parts.every(a.hasVoice)) {
       await a.speakPaced(parts[0], const Duration(milliseconds: 500));
       if (!mounted) return;
@@ -109,6 +116,18 @@ class _ArithmeticGameState extends State<ArithmeticGame> {
     // 最後一句留尾巴，等念完
     await a.speakPaced('等於多少？', const Duration(milliseconds: 950));
     if (mounted) setState(() => _lock = false); // 念完才開放作答
+  }
+
+  /// 一題要念的三段語音。
+  List<String> _parts(_Q q) => <String>[
+    '算式:${q.a}',
+    '算式:${q.add ? '加' : '減'}${q.b}',
+    '算式:等於多少？',
+  ];
+
+  void _advance() {
+    _q = _nextQ;
+    _nextQ = _gen();
   }
 
   _Q _gen() {
@@ -146,7 +165,7 @@ class _ArithmeticGameState extends State<ArithmeticGame> {
       if (_i < widget.rounds - 1) {
         setState(() {
           _i++;
-          _q = _gen();
+          _advance();
           _success = false; // _lock 維持鎖住，由 _readQuestion 念完後解開
           _wrong.clear();
         });
@@ -162,7 +181,7 @@ class _ArithmeticGameState extends State<ArithmeticGame> {
           setState(() {
             _i = 0;
             _mistakes = 0;
-            _q = _gen();
+            _advance();
             _success = false;
             _wrong.clear();
           });

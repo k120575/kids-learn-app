@@ -100,11 +100,13 @@ class _GameScaffoldState extends State<GameScaffold> {
                           ),
                         ),
                       ),
-                      if (widget.total > 0)
+                      if (widget.total > 0) ...<Widget>[
+                        SizedBox(width: context.s(10)), // 別讓標題跟進度黏在一起
                         _ProgressDots(
                           current: widget.current,
                           total: widget.total,
                         ),
+                      ],
                       if (widget.onReplay != null) ...<Widget>[
                         SizedBox(width: context.s(12)),
                         _RoundIconButton(

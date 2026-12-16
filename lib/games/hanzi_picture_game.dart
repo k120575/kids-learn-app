@@ -50,7 +50,6 @@ class _HanziPictureGameState extends State<HanziPictureGame> {
   late int _correct; // 正解在 _options 的索引
   int? _selected; // 目前點選（還沒按確定）
   final Set<int> _ruledOut = <int>{}; // 按確定後確認答錯的選項
-  int _shake = 0;
   bool _success = false;
   bool _lock = false;
   int _mistakes = 0;
@@ -142,7 +141,6 @@ class _HanziPictureGameState extends State<HanziPictureGame> {
       setState(() {
         _ruledOut.add(_selected!);
         _selected = null;
-        _shake++;
       });
     }
   }
@@ -201,7 +199,7 @@ class _HanziPictureGameState extends State<HanziPictureGame> {
                         int idx,
                       ) {
                         return Shaker(
-                          trigger: _ruledOut.contains(idx) ? _shake : 0,
+                          trigger: _ruledOut.contains(idx) ? 1 : 0,
                           child: _CharTile(
                             char: _options[idx],
                             selected: _selected == idx,

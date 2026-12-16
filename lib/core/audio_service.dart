@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -266,8 +266,10 @@ class AudioService with WidgetsBindingObserver {
     final String key = _key(text);
     if (!voiceManifest.contains(key)) return; // 沒烤的就靜音
     _openVoiceGate(); // 同步開閘：保證緊接著（甚至下一個 frame）的 waitUntilVoiceIdle 等得到
+    final int epoch = _stopEpoch;
     try {
       await _voice.stop();
+      if (epoch != _stopEpoch) return; // 準備期間已離開關卡
       await _voice.play(_asset('voice/$key.mp3'));
     } catch (_) {
       _closeVoiceGate();
@@ -349,10 +351,12 @@ class AudioService with WidgetsBindingObserver {
       return;
     }
     _openVoiceGate();
+    final int epoch = _stopEpoch;
     try {
       await _voice.stop();
       await _voice.setSource(_asset('voice/$key.mp3'));
       final Duration? d = await _voice.getDuration();
+      if (epoch != _stopEpoch) return; // 載入期間已離開關卡
       await _voice.resume();
       // 取不到長度時用保守的 2.8s 後備（最長提示語約 2.7s），避免鼓聲疊到語音。
       await Future<void>.delayed(
@@ -376,13 +380,12 @@ class AudioService with WidgetsBindingObserver {
     final String key = _key(text);
     if (_enabled && text.isNotEmpty && voiceManifest.contains(key)) {
       _openVoiceGate();
+      final int epoch = _stopEpoch;
       try {
         await _voice.stop();
-        // 等載入完成；網路太慢就放棄這段，不讓遊戲卡住。
-        await _voice
-            .setSource(_asset('voice/$key.mp3'))
-            .timeout(const Duration(seconds: 4));
+        await _loadVoice(key);
         final Duration? d = await _voice.getDuration();
+        if (epoch != _stopEpoch) return; // 載入期間已離開關卡 → 不要退出後才冒出聲音
         await _voice.resume();
         if (d != null) {
           final Duration spoken = d - _voiceTailSilence;
@@ -395,13 +398,71 @@ class AudioService with WidgetsBindingObserver {
     await Future<void>.delayed(gap);
   }
 
+  /// 載入一段語音（不播放）；網路太慢就放棄，不讓遊戲卡住。
+  /// 網頁版失敗會自動重試一次。重試要換網址：audioplayers 網頁版對「同一個網址」
+  /// 會直接回報已就緒、不會重新載入。期間已換成別句或已離開關卡就不重試。
+  Future<void> _loadVoice(String key) async {
+    const Duration limit = Duration(seconds: 4);
+    final int epoch = _stopEpoch;
+    final Completer<void>? gate = _voiceGate;
+    try {
+      await _voice.setSource(_asset('voice/$key.mp3')).timeout(limit);
+    } catch (_) {
+      if (!kIsWeb || epoch != _stopEpoch || !identical(gate, _voiceGate)) {
+        rethrow;
+      }
+      await _voice
+          .setSource(UrlSource('assets/assets/voice/$key.mp3?retry=1'))
+          .timeout(limit);
+    }
+  }
+
+  /// 已經下載過（瀏覽器有快取）的語音。
+  final Set<String> _preloaded = <String>{};
+
+  /// 測試用：換掉實際下載動作（設定後非網頁環境也會走預載流程）。
+  @visibleForTesting
+  Future<void> Function(String asset)? debugVoiceFetcher;
+
+  /// 把幾段語音先下載好（網頁版），失敗各自動重試到 [attempts] 次。
+  /// 「一段接一段」念的題目（算式）開念前要先確認整題都拿得到，否則少一段就變成
+  /// 只念「等於多少」。回傳 false＝有缺，呼叫端應整題不念，不要念一半。
+  /// App 版音檔就在安裝包裡，直接回傳 true。
+  Future<bool> preloadVoices(Iterable<String> texts, {int attempts = 3}) async {
+    if (!_enabled) return true;
+    final Future<void> Function(String)? fetch =
+        debugVoiceFetcher ??
+        (kIsWeb ? (String a) async => rootBundle.load(a) : null);
+    if (fetch == null) return true;
+    Future<bool> one(String key) async {
+      if (_preloaded.contains(key)) return true;
+      for (int i = 0; i < attempts; i++) {
+        try {
+          await fetch(
+            'assets/voice/$key.mp3',
+          ).timeout(const Duration(seconds: 4));
+          _preloaded.add(key);
+          return true;
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    final List<bool> ok = await Future.wait(
+      texts.map(_key).where(voiceManifest.contains).toSet().map(one),
+    );
+    return ok.every((bool b) => b);
+  }
+
   /// 烤好的語音檔結尾留白（edge-tts 產生，實測約 0.87 秒）；保守取 0.75 秒。
   static const Duration _voiceTailSilence = Duration(milliseconds: 750);
 
   Future<bool> _playOn(AudioPlayer pl, String file) async {
     if (!_enabled) return false;
+    final int epoch = _stopEpoch;
     try {
       await pl.stop();
+      if (epoch != _stopEpoch) return true; // 準備期間已離開關卡
       await pl.play(_asset('sfx/$file'));
       return true;
     } catch (_) {
@@ -412,7 +473,9 @@ class AudioService with WidgetsBindingObserver {
   /// 題目音效（動物/樂器，`assets/sfx/<file>`）。缺檔回傳 false（退回語音）。
   /// 先等關卡名稱/上一句語音念完，避免聲音與語音重疊。
   Future<bool> playSfx(String file) async {
+    final int epoch = _stopEpoch;
     await waitUntilVoiceIdle();
+    if (epoch != _stopEpoch) return true; // 等待期間已離開關卡
     return _playOn(_sfx, file);
   }
 
@@ -421,11 +484,14 @@ class AudioService with WidgetsBindingObserver {
   /// 缺檔或關音回傳 false（呼叫端退回語音提示）。
   Future<bool> playSfxAndWait(String file) async {
     if (!_enabled) return false;
+    final int epoch = _stopEpoch;
     await waitUntilVoiceIdle(); // 先讓關卡名稱/上一句語音念完，避免重疊
+    if (epoch != _stopEpoch) return true; // 等待期間已離開關卡
     try {
       await _sfx.stop();
       await _sfx.setSource(_asset('sfx/$file'));
       final Duration? d = await _sfx.getDuration();
+      if (epoch != _stopEpoch) return true; // 載入期間已離開關卡
       await _sfx.resume();
       await Future<void>.delayed(
         (d ?? const Duration(milliseconds: 1500)) +
@@ -440,7 +506,9 @@ class AudioService with WidgetsBindingObserver {
   /// 節奏鼓聲（獨立播放器，不會被歡呼音切掉）。
   /// 先等關卡名稱/上一句語音念完，避免鼓聲與語音重疊。
   Future<bool> playBeat(String file) async {
+    final int epoch = _stopEpoch;
     await waitUntilVoiceIdle();
+    if (epoch != _stopEpoch) return true; // 等待期間已離開關卡
     return _playOn(_beat, file);
   }
 
@@ -487,8 +555,9 @@ class AudioService with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  /// 完成一個遊戲。
-  Future<void> finished() async {
+  /// 完成一個遊戲；[newTrophy]＝這次有解鎖新獎盃，念完第一句再接著念獎盃那句。
+  Future<void> finished({bool newTrophy = false}) async {
     await speak('全部完成，好棒！');
+    if (newTrophy) await speakAfterVoice('太棒了，你得到一個新獎盃！');
   }
 }

@@ -53,7 +53,6 @@ class _CountTapGameState extends State<CountTapGame> {
   late List<int> _options; // 本題 3 個數字選項
   int? _selected; // 目前選到的索引（答對才會留著）
   final Set<int> _ruledOut = <int>{}; // 選錯被劃掉的選項
-  int _shake = 0;
   bool _success = false;
   bool _lock = false;
   int _mistakes = 0;
@@ -143,7 +142,6 @@ class _CountTapGameState extends State<CountTapGame> {
       AudioService.instance.wrong();
       setState(() {
         _ruledOut.add(idx);
-        _shake++;
       });
     }
   }
@@ -232,7 +230,7 @@ class _CountTapGameState extends State<CountTapGame> {
                         horizontal: context.s(Sizes.gap / 2),
                       ),
                       child: Shaker(
-                        trigger: _ruledOut.contains(idx) ? _shake : 0,
+                        trigger: _ruledOut.contains(idx) ? 1 : 0,
                         child: _NumberTile(
                           number: _options[idx],
                           ruledOut: _ruledOut.contains(idx),

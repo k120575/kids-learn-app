@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../content/achievements.dart';
-import '../audio_service.dart';
 import '../responsive.dart';
 import '../rewards.dart';
 import '../theme.dart';
@@ -11,6 +10,7 @@ import 'penguin.dart';
 
 /// 完成一個遊戲時跳出的慶祝對話框。
 /// 顯示本局賺到的星星、星星罐總額，以及這次新解鎖的成就獎盃。
+/// 語音由 finishGame 呼叫 AudioService.finished 統一負責，這裡不出聲（避免兩句互切）。
 /// 回傳 true 表示「再玩一次」，false / null 表示「回去」。
 Future<bool> showCompletionDialog(
   BuildContext context, {
@@ -18,9 +18,6 @@ Future<bool> showCompletionDialog(
   required int balance,
   List<AchUnlock> newAchievements = const <AchUnlock>[],
 }) async {
-  if (newAchievements.isNotEmpty) {
-    AudioService.instance.speak('太棒了，你得到一個新獎盃！');
-  }
   final bool? again = await showDialog<bool>(
     context: context,
     barrierDismissible: false,

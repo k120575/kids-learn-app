@@ -245,19 +245,26 @@ def repeated(name, count, interval, total):
     return buf
 
 
-def long_note(name, tail=1.9, combs=3):
-    """一個長音：單次鋼琴敲擊 + 回授梳狀殘響尾巴，把延音拉長（像踩延音踏板的尾韻），
-    仍是「一個音」，只是 ring 更久——和「兩個短音」對比更明顯。
-    [tail]=總長秒數、[combs]=梳狀延遲線數（hard 變體用較短較少 → 沒那麼明顯長）。"""
-    note = sampled_note(name, 0.6, amp=0.7)
-    out = np.zeros(int(tail * SR))
-    out[:len(note)] = note
-    # 串接數個回授梳狀延遲線 → 較密、平滑的指數衰減尾巴
-    for delay, fb in [(0.037, 0.6), (0.053, 0.55), (0.071, 0.5)][:combs]:
-        d = int(delay * SR)
-        for i in range(d, len(out)):
-            out[i] += fb * out[i - d]
-    return out
+_LONG_SRC = None
+
+
+def long_note(name, tail=1.9):
+    """一個長音：直接用真鋼琴 C5 錄音（原始音檔長 24 秒）移調，讓它自然變小聲。
+    不可用短音疊回音拉長：回音與原音相撞會在起音後 50ms 音量暴衝，聽起來像爆音
+    （Kevin 2026-12-17 回報後改，並試聽選定自然衰減版）。[tail]=總長秒數。"""
+    global _LONG_SRC
+    if _LONG_SRC is None:
+        x = _load_wav_mono(SRC_NOTE_AIFF)
+        peak = float(np.abs(x).max())
+        onset = int(np.argmax(np.abs(x) > 0.02 * peak))
+        _LONG_SRC = x[max(0, onset - int(0.004 * SR)):] / peak
+    n = int(tail * SR)
+    r = freq(name) / freq("C5")
+    out = np.interp(np.arange(n) * r, np.arange(len(_LONG_SRC)), _LONG_SRC)
+    fi, fo = int(0.002 * SR), int(0.35 * SR)
+    out[:fi] *= np.linspace(0, 1, fi)
+    out[-fo:] *= np.cos(np.linspace(0, math.pi / 2, fo)) ** 2
+    return out / np.abs(out).max() * 0.6  # 峰值與「兩個短音」相當
 
 
 def short_pair(name, dur=0.28, second=0.34):
@@ -362,12 +369,12 @@ def build_clips():
 
     # 音的長短（一個長音 vs 兩個短音）
     for i, nm in enumerate(["C5", "E5", "G5", "D5"], 1):
-        clips[f"tone_long{i}"] = (long_note(nm), True)
+        clips[f"tone_long{i}"] = (long_note(nm), None)
     for i, nm in enumerate(["C5", "E5", "G5", "D5"], 1):
         clips[f"tone_short{i}"] = (short_pair(nm), True)
-    # hard：長音殘響較短、短音較拖 → 兩者時值差縮小但仍可辨
+    # hard：長音較短、短音較拖 → 兩者時值差縮小但仍可辨
     for i, nm in enumerate(["C5", "E5", "G5"], 1):
-        clips[f"tone_long_h{i}"] = (long_note(nm, tail=1.3, combs=2), True)
+        clips[f"tone_long_h{i}"] = (long_note(nm, tail=1.3), None)
     for i, nm in enumerate(["C5", "E5", "G5"], 1):
         clips[f"tone_short_h{i}"] = (short_pair(nm, dur=0.34, second=0.44), True)
 
@@ -405,6 +412,8 @@ def write_mp3(name, samples, do_norm):
     bright = "anull" if _SRC_ATTACK is None else "treble=g=3:f=3000"
     af = (f"{bright},loudnorm=I=-16:TP=-1.5" if do_norm
           else f"{bright},aresample=44100")
+    if do_norm is None:  # 真鋼琴長音：原音直出，不提亮也不做響度處理（會改變自然衰減）
+        af = "anull"
     subprocess.run(
         [FFMPEG, "-y", "-i", wav, "-af", af,
          "-codec:a", "libmp3lame", "-q:a", "5", mp3],

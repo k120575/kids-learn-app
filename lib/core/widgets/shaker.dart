@@ -2,7 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-/// 當 [trigger] 改變時，讓 child 左右搖晃一下（用於答錯的溫和提示）。
+/// 當 [trigger] **變大**時，讓 child 左右搖晃一下（用於答錯的溫和提示）。
+/// 變小不晃：換題時答錯次數會歸零，那時晃的話新題目一出現選項就在抖。
 class Shaker extends StatefulWidget {
   const Shaker({super.key, required this.child, required this.trigger});
 
@@ -22,7 +23,7 @@ class _ShakerState extends State<Shaker> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(covariant Shaker oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.trigger != widget.trigger) {
+    if (widget.trigger > oldWidget.trigger) {
       _c.forward(from: 0);
     }
   }

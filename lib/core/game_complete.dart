@@ -29,7 +29,7 @@ Future<bool> finishGame(
   await store.logPlay(gameId, stars: stars, mistakes: mistakes);
   await store.addEarnedStars(stars); // 星星進錢包（可拿去扭蛋）
   final List<AchUnlock> unlocks = evaluateAchievements();
-  AudioService.instance.finished();
+  AudioService.instance.finished(newTrophy: unlocks.isNotEmpty);
   if (!context.mounted) return false;
   return showCompletionDialog(
     context,

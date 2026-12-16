@@ -76,6 +76,7 @@ class _JigsawGameState extends State<JigsawGame> {
   late int _rows;
   late int _cols;
   late List<int> _tray; // 還在托盤裡的碎片 index（已打散）
+  late List<int> _motifs; // 每格底紋的圖案編號（同一局不重複）
   late List<bool> _placed; // 每個格子是否已正確放入
   int _i = 0;
   int _mistakes = 0;
@@ -121,6 +122,10 @@ class _JigsawGameState extends State<JigsawGame> {
       _grads[_rng.nextInt(_grads.length)],
     );
     final int cells = _rows * _cols;
+    _motifs = (List<int>.generate(
+      JigsawPatternPainter.motifCount,
+      (int k) => k,
+    )..shuffle(_rng)).sublist(0, cells);
     _placed = List<bool>.filled(cells, false);
     _tray = List<int>.generate(cells, (int k) => k)..shuffle(_rng);
     _lock = false;
@@ -182,8 +187,12 @@ class _JigsawGameState extends State<JigsawGame> {
           colors: _pic.colors,
         ),
       ),
-      child: Center(
-        child: EmojiArt(_pic.emoji, size: (min(w, h) * 0.66) * 1.1),
+      // 每格底下各有一個不同的淡淡小圖案：否則邊角的碎片只剩純色，分不出該放哪。
+      child: CustomPaint(
+        painter: JigsawPatternPainter(_rows, _cols, _motifs),
+        child: Center(
+          child: EmojiArt(_pic.emoji, size: (min(w, h) * 0.66) * 1.1),
+        ),
       ),
     );
   }
@@ -439,4 +448,103 @@ class _JigsawGameState extends State<JigsawGame> {
       child: piece,
     );
   }
+}
+
+/// 拼圖底紋：每格一個不重複的圖案（8 種形狀 × 實心/空心 × 白/深）。
+/// 全部用格子大小的比例來畫，完成圖、拼圖板、碎片三種尺寸看起來才會一致。
+class JigsawPatternPainter extends CustomPainter {
+  const JigsawPatternPainter(this.rows, this.cols, this.motifs);
+
+  final int rows;
+  final int cols;
+  final List<int> motifs;
+
+  static const int _shapes = 8;
+  static const int motifCount = _shapes * 4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double cw = size.width / cols;
+    final double ch = size.height / rows;
+    final double r = min(cw, ch) * 0.27;
+    for (int i = 0; i < motifs.length; i++) {
+      final int m = motifs[i];
+      final bool outline = (m ~/ _shapes).isOdd;
+      final bool dark = m ~/ (_shapes * 2) == 1;
+      final Paint paint = Paint()
+        ..color = dark
+            ? const Color(0xFF4A2C6B).withValues(alpha: 0.28)
+            : Colors.white.withValues(alpha: 0.6)
+        ..style = outline ? PaintingStyle.stroke : PaintingStyle.fill
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = r * 0.24;
+      final Offset center = Offset(
+        (i % cols + 0.5) * cw,
+        (i ~/ cols + 0.5) * ch,
+      );
+      canvas.drawPath(_shape(m % _shapes, r).shift(center), paint);
+    }
+  }
+
+  static Path _poly(int n, double r, {double inner = 1}) {
+    final int pts = inner == 1 ? n : n * 2;
+    return Path()..addPolygon(<Offset>[
+      for (int k = 0; k < pts; k++)
+        Offset.fromDirection(
+          -pi / 2 + 2 * pi * k / pts,
+          inner != 1 && k.isOdd ? r * inner : r,
+        ),
+    ], true);
+  }
+
+  static Path _shape(int kind, double r) {
+    switch (kind) {
+      case 0:
+        return Path()
+          ..addOval(Rect.fromCircle(center: Offset.zero, radius: r * 0.85));
+      case 1:
+        return Path()
+          ..addRect(Rect.fromCircle(center: Offset.zero, radius: r * 0.78));
+      case 2:
+        return _poly(3, r);
+      case 3:
+        return _poly(5, r, inner: 0.48); // 星星
+      case 4:
+        return _poly(4, r, inner: 0.36); // 四角星
+      case 5:
+        return Path() // 愛心
+          ..moveTo(0, r * 0.9)
+          ..cubicTo(-r * 1.6, -r * 0.1, -r * 0.7, -r * 1.3, 0, -r * 0.4)
+          ..cubicTo(r * 0.7, -r * 1.3, r * 1.6, -r * 0.1, 0, r * 0.9)
+          ..close();
+      case 6:
+        return Path.combine(
+          PathOperation.difference, // 月亮
+          Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
+          Path()..addOval(
+            Rect.fromCircle(center: Offset(r * 0.5, -r * 0.2), radius: r * 0.8),
+          ),
+        );
+      default:
+        final double t = r * 0.32; // 十字
+        return Path()..addPolygon(<Offset>[
+          Offset(-t, -r),
+          Offset(t, -r),
+          Offset(t, -t),
+          Offset(r, -t),
+          Offset(r, t),
+          Offset(t, t),
+          Offset(t, r),
+          Offset(-t, r),
+          Offset(-t, t),
+          Offset(-r, t),
+          Offset(-r, -t),
+          Offset(-t, -t),
+        ], true);
+    }
+  }
+
+  @override
+  bool shouldRepaint(JigsawPatternPainter old) =>
+      old.rows != rows || old.cols != cols || old.motifs != motifs;
 }
