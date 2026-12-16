@@ -106,7 +106,7 @@ final List<SoundQuestion> durationBankHard = _twoWay(
   _n('tone_short_h', 3),
 );
 
-// ---- 5-6 音往哪裡走：音高方向（base 音程 7~12 半音 / hard 3~4 半音）----
+// ---- 5-6 聲音往哪裡走：音高方向（base 音程 7~12 半音 / hard 3~4 半音）----
 const List<SoundChoice> directionChoices = <SoundChoice>[
   SoundChoice('⬆️', '往上'),
   SoundChoice('⬇️', '往下'),

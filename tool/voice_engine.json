@@ -36,13 +36,18 @@
 },
 "018e6f57ab355f90": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.75,
+"sec": 1.15,
 "text": "算式:減76"
 },
 "01b30b7db9cdfdc2": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.33,
 "text": "走在路上要小心車子"
+},
+"02765596a24c1b30": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.03,
+"text": "算式:減51"
 },
 "028cde6f8aa5af64": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -61,7 +66,7 @@
 },
 "031ae158243bf75f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.63,
+"sec": 1.15,
 "text": "算式:減77"
 },
 "03afdbd66e7929b1": {
@@ -73,6 +78,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.87,
 "text": "算式:98"
+},
+"042df4b6212b22ba": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.77,
+"text": "算式:82"
 },
 "049dcabc063743f3": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -141,7 +151,7 @@
 },
 "07104b652b0bf429": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.25,
+"sec": 1.17,
 "text": "算式:減80"
 },
 "071dfd2dc44657c3": {
@@ -191,7 +201,7 @@
 },
 "093ae25ec1cfb231": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.35,
+"sec": 1.07,
 "text": "算式:減26"
 },
 "093e87dec556782e": {
@@ -251,7 +261,7 @@
 },
 "0bc6b98251beec50": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.87,
+"sec": 1.05,
 "text": "算式:減100"
 },
 "0c25ddbcaf853b09": {
@@ -269,6 +279,11 @@
 "sec": 1.33,
 "text": "找出雪人"
 },
+"0de2ab581e2a0b3c": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.09,
+"text": "算式:減30"
+},
 "0e765951631060eb": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.71,
@@ -281,7 +296,7 @@
 },
 "0e7fcd1bbd71c798": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.15,
+"sec": 0.91,
 "text": "算式:46"
 },
 "0eada86f76e404d8": {
@@ -311,7 +326,7 @@
 },
 "0fc4bb5661b4b7c5": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.01,
+"sec": 0.75,
 "text": "算式:減5"
 },
 "0ff41dac2f3575cd": {
@@ -336,12 +351,12 @@
 },
 "11dae8db26722567": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.49,
+"sec": 0.83,
 "text": "算式:加28"
 },
 "11f959aeb48326bf": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.69,
+"sec": 0.41,
 "text": "算式:6"
 },
 "122f580a25a0b358": {
@@ -451,7 +466,7 @@
 },
 "169951b119889890": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.83,
+"sec": 1.07,
 "text": "算式:減85"
 },
 "16f75a64980dcaa3": {
@@ -616,7 +631,7 @@
 },
 "1f594c7add84c830": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.17,
+"sec": 0.95,
 "text": "算式:83"
 },
 "1ff1de774005f8da": {
@@ -691,7 +706,7 @@
 },
 "257173fc0730b56f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.25,
+"sec": 0.83,
 "text": "算式:31"
 },
 "257c1609c41a411f": {
@@ -711,7 +726,7 @@
 },
 "2618f77c223e2376": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.47,
+"sec": 0.97,
 "text": "算式:減36"
 },
 "2647c339750f6160": {
@@ -733,6 +748,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.41,
 "text": "『紙』開頭的注音是哪一個？"
+},
+"27120ca976f17cce": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.21,
+"text": "算式:加99"
 },
 "2752bea1795d5b60": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -769,6 +789,11 @@
 "sec": 0.81,
 "text": "51"
 },
+"28530fea179263d4": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.95,
+"text": "算式:70"
+},
 "288a5afdee8acf54": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.57,
@@ -801,7 +826,7 @@
 },
 "29176a5e8cf4c0d2": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.07,
+"sec": 0.85,
 "text": "算式:76"
 },
 "2a38a4a9316c49e5": {
@@ -833,6 +858,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.61,
 "text": "請大家排好隊伍"
+},
+"2c566b4355c3afe7": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.05,
+"text": "算式:加92"
 },
 "2cbd79f3e984ef87": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -936,7 +966,7 @@
 },
 "3228a5c5fd633963": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.39,
+"sec": 0.95,
 "text": "算式:減58"
 },
 "32586804319c0fbd": {
@@ -1021,7 +1051,7 @@
 },
 "350c459a637e7524": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.33,
+"sec": 1.25,
 "text": "算式:減101"
 },
 "358920d34119eb64": {
@@ -1066,7 +1096,7 @@
 },
 "363a7cf7082b11f5": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.41,
+"sec": 1.11,
 "text": "算式:減23"
 },
 "36875be2130a1cd2": {
@@ -1176,7 +1206,7 @@
 },
 "3c28e0347dffad43": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.49,
+"sec": 1.17,
 "text": "算式:減44"
 },
 "3c59dc048e885024": {
@@ -1211,7 +1241,7 @@
 },
 "3d2975117bae7e5d": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.47,
+"sec": 1.07,
 "text": "算式:減47"
 },
 "3d56c908b7b8237e": {
@@ -1221,7 +1251,7 @@
 },
 "3db81303224d8fb8": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.47,
+"sec": 0.79,
 "text": "算式:乘以9"
 },
 "3e17113e87ff23b7": {
@@ -1311,7 +1341,7 @@
 },
 "4119d914036997e6": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.13,
+"sec": 0.89,
 "text": "算式:38"
 },
 "42ab6453becd7279": {
@@ -1334,9 +1364,14 @@
 "sec": 1.43,
 "text": "算式:減33"
 },
+"43899f98ad93ca7c": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.17,
+"text": "算式:減110"
+},
 "43d6edd86a11be26": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.39,
+"sec": 0.97,
 "text": "算式:加24"
 },
 "43ec517d68b6edd3": {
@@ -1389,6 +1424,11 @@
 "sec": 1.57,
 "text": "算式:減86"
 },
+"462c3298d95ded15": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.93,
+"text": "算式:加14"
+},
 "466b553562c49366": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.87,
@@ -1398,6 +1438,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.45,
 "text": "找出長頸鹿"
+},
+"46da2e16cefd81c4": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.87,
+"text": "算式:乘以6"
 },
 "46f7780cad400eff": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -1496,7 +1541,7 @@
 },
 "4b1a7c18ef210bfa": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.37,
+"sec": 1.03,
 "text": "算式:加79"
 },
 "4b1ac8152aff9acc": {
@@ -1536,7 +1581,7 @@
 },
 "4cd439a9c19209ad": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.43,
+"sec": 1.05,
 "text": "算式:加37"
 },
 "4cd92360714acc0c": {
@@ -1551,7 +1596,7 @@
 },
 "4d76ab3e401b912e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.49,
+"sec": 1.17,
 "text": "算式:減68"
 },
 "4d9f074dbda582b0": {
@@ -1576,7 +1621,7 @@
 },
 "4df025510952e4fe": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.41,
+"sec": 1.01,
 "text": "算式:加27"
 },
 "4e0022755aef91ea": {
@@ -1591,7 +1636,7 @@
 },
 "4e2b007808d0a8e0": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.35,
+"sec": 1.15,
 "text": "算式:減19"
 },
 "4e4cff3279314d7c": {
@@ -1624,6 +1669,11 @@
 "sec": 1.43,
 "text": "一共 11 個！"
 },
+"4f07860e2a1b79cf": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.03,
+"text": "算式:加80"
+},
 "4f7f235ab4a8aabc": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.45,
@@ -1641,7 +1691,7 @@
 },
 "505e500fbe073fda": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.33,
+"sec": 1.07,
 "text": "算式:加81"
 },
 "50816a8cb4a5dfbc": {
@@ -1659,6 +1709,11 @@
 "sec": 2.49,
 "text": "畫，要用哪個量詞？"
 },
+"50c5f39a3f101bec": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.61,
+"text": "聲音往哪裡走"
+},
 "50d06e07194d408e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.37,
@@ -1671,7 +1726,7 @@
 },
 "5118f11258197e03": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.41,
+"sec": 1.01,
 "text": "算式:加38"
 },
 "511b46fb72746951": {
@@ -1751,7 +1806,7 @@
 },
 "56cb4077185f1e9f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.75,
+"sec": 1.21,
 "text": "算式:加77"
 },
 "5773fe7073a35c91": {
@@ -1811,7 +1866,7 @@
 },
 "5a047cbea47e0abb": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.11,
+"sec": 0.69,
 "text": "算式:加4"
 },
 "5a350f8b689d799e": {
@@ -1871,7 +1926,7 @@
 },
 "5d37190e99188dde": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.09,
+"sec": 0.99,
 "text": "算式:44"
 },
 "5d68f4fdbb55e492": {
@@ -1921,7 +1976,7 @@
 },
 "5fe262c96712cd54": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.93,
+"sec": 0.83,
 "text": "算式:加6"
 },
 "5fe4abe4e3215307": {
@@ -1953,6 +2008,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.99,
 "text": "『鎖』開頭的注音是哪一個？"
+},
+"62738872a7cbcbe2": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.85,
+"text": "算式:減3"
 },
 "62e09a03d4addd8e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2013,6 +2073,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 2.19,
 "text": "找出完整的相反"
+},
+"66ca7e154aae433b": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.97,
+"text": "算式:加85"
 },
 "66dcac2fa3070c24": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2136,7 +2201,7 @@
 },
 "6a8f3a7117ec917a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.07,
+"sec": 0.73,
 "text": "算式:28"
 },
 "6aad120f5f70c4b0": {
@@ -2296,7 +2361,7 @@
 },
 "709cff1dbfa1e662": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.33,
+"sec": 1.05,
 "text": "算式:加19"
 },
 "70c2206bb72376de": {
@@ -2318,6 +2383,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.47,
 "text": "聽聽看，這樣拍"
+},
+"71e61a5bdb3ca3b5": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.97,
+"text": "算式:減27"
 },
 "7224d0cd06525651": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2348,6 +2418,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.09,
 "text": "57"
+},
+"73248c67bf6dfc35": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.83,
+"text": "算式:78"
 },
 "735b90b4568125ed": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2411,7 +2486,7 @@
 },
 "76b9a8548b1abf87": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.25,
+"sec": 1.23,
 "text": "算式:減40"
 },
 "76d8d6266555479d": {
@@ -2482,7 +2557,7 @@
 },
 "7ac9ac7aa35d711a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.19,
+"sec": 0.73,
 "text": "算式:減4"
 },
 "7afab5c7736c185a": {
@@ -2607,7 +2682,7 @@
 },
 "7f4501ca8f9045f0": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.35,
+"sec": 1.13,
 "text": "算式:減35"
 },
 "7f59a843103ca86a": {
@@ -2667,7 +2742,7 @@
 },
 "8267952b4284b438": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.61,
+"sec": 1.25,
 "text": "算式:減63"
 },
 "82981fc0adbdf9a7": {
@@ -2712,7 +2787,7 @@
 },
 "856e72249d2b2cbd": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.37,
+"sec": 0.99,
 "text": "算式:減78"
 },
 "85b79196fdd26057": {
@@ -2760,6 +2835,11 @@
 "sec": 2.29,
 "text": "我們一起保護大自然"
 },
+"87b3ee9f9f6a3d2c": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.89,
+"text": "算式:乘以3"
+},
 "87bad1b28eedf353": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.53,
@@ -2782,7 +2862,7 @@
 },
 "88674a0c54fa2eb8": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.51,
+"sec": 0.89,
 "text": "算式:加13"
 },
 "8868c302f61ccb84": {
@@ -2792,7 +2872,7 @@
 },
 "887a390ff298ca40": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.61,
+"sec": 1.17,
 "text": "算式:減53"
 },
 "88881008b4216cf6": {
@@ -2842,8 +2922,13 @@
 },
 "8b93322316ab2c42": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.33,
+"sec": 1.01,
 "text": "算式:減70"
+},
+"8baabf21db957c6e": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.77,
+"text": "算式:乘以2"
 },
 "8c54ac485b6add69": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -2962,7 +3047,7 @@
 },
 "92990166168355c0": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.11,
+"sec": 1.31,
 "text": "算式:減59"
 },
 "92cc227532d17e56": {
@@ -3055,6 +3140,11 @@
 "sec": 1.93,
 "text": "數一數，有幾個呢？"
 },
+"9760ffd473e3b376": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.81,
+"text": "算式:92"
+},
 "9778d5d219c5080b": {
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.85,
@@ -3082,7 +3172,7 @@
 },
 "98c779ae25a4feed": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.25,
+"sec": 0.83,
 "text": "算式:30"
 },
 "98dce83da57b0395": {
@@ -3142,7 +3232,7 @@
 },
 "9a5433a2b3a7e23f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.31,
+"sec": 1.17,
 "text": "算式:減25"
 },
 "9afeef02c5fa18a4": {
@@ -3187,7 +3277,7 @@
 },
 "9d38494a2f6fbc52": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.15,
+"sec": 0.97,
 "text": "算式:乘以1"
 },
 "9d5a9ae781bb2fda": {
@@ -3217,7 +3307,7 @@
 },
 "9f02af1f37f0d830": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.55,
+"sec": 1.17,
 "text": "算式:加44"
 },
 "9f1bc0b237ca8b19": {
@@ -3307,7 +3397,7 @@
 },
 "a325e59baea33152": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.09,
+"sec": 0.81,
 "text": "算式:49"
 },
 "a35224b0dedf46f4": {
@@ -3467,7 +3557,7 @@
 },
 "aadd3083feaa6b75": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.39,
+"sec": 1.15,
 "text": "算式:減34"
 },
 "aae8d9de9d0db237": {
@@ -3527,12 +3617,12 @@
 },
 "ad056cf5b5f181a4": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.79,
+"sec": 1.23,
 "text": "算式:減43"
 },
 "ad06f9017f1d10dc": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.83,
+"sec": 0.99,
 "text": "算式:加36"
 },
 "ad1691d3f9d4322b": {
@@ -3752,7 +3842,7 @@
 },
 "b657cac604d91fdc": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.35,
+"sec": 1.01,
 "text": "算式:加31"
 },
 "b6d767d2f8ed5d21": {
@@ -3784,6 +3874,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.29,
 "text": "找出月亮"
+},
+"b8bf0fcfd05fdfb4": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.03,
+"text": "算式:加82"
 },
 "b8ca1a9aa830ed4f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3832,8 +3927,13 @@
 },
 "bad9a76e972578c7": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.23,
+"sec": 0.85,
 "text": "算式:50"
+},
+"bb02dec00b698e26": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.93,
+"text": "算式:53"
 },
 "bb1aebfa3cd18e8e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -3902,7 +4002,7 @@
 },
 "bf1aa1f2b3c0fb18": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.11,
+"sec": 1.01,
 "text": "算式:乘以7"
 },
 "bf390bbe31e31bf7": {
@@ -3912,12 +4012,12 @@
 },
 "bf8142fd8cdcc18d": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.29,
+"sec": 0.95,
 "text": "算式:加70"
 },
 "bfa7f8d239c4aeef": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.13,
+"sec": 0.95,
 "text": "算式:45"
 },
 "bfed744ade84ce6c": {
@@ -3992,7 +4092,7 @@
 },
 "c24eb6bba420a74a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.71,
+"sec": 1.29,
 "text": "算式:減64"
 },
 "c26c552fa84c6665": {
@@ -4019,6 +4119,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.73,
 "text": "找出減的相反"
+},
+"c2b98670d8954a1d": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.05,
+"text": "算式:103"
 },
 "c2e68f93f1ddfbe6": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4169,6 +4274,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 1.25,
 "text": "算式:加32"
+},
+"c927b9345081b7da": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.01,
+"text": "算式:減52"
 },
 "c94ecc6ffe59ef99": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4328,7 +4438,7 @@
 },
 "d1453f79be52af0a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.07,
+"sec": 0.89,
 "text": "算式:35"
 },
 "d15ba2c21b7a72b2": {
@@ -4358,7 +4468,7 @@
 },
 "d2a778d31d49c042": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.25,
+"sec": 0.89,
 "text": "算式:加11"
 },
 "d2ddea18f00665ce": {
@@ -4388,7 +4498,7 @@
 },
 "d46ce7572eaf5f06": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.45,
+"sec": 1.19,
 "text": "算式:105"
 },
 "d47cb300ca91fb86": {
@@ -4418,7 +4528,7 @@
 },
 "d57259d0872d17de": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.31,
+"sec": 1.17,
 "text": "算式:加105"
 },
 "d60432d5fc4e36cd": {
@@ -4558,7 +4668,7 @@
 },
 "db7f1414ee84819b": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.51,
+"sec": 1.27,
 "text": "算式:加109"
 },
 "dbac8d5fc2b6f9df": {
@@ -4668,7 +4778,7 @@
 },
 "e244e5e46362068b": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.59,
+"sec": 0.55,
 "text": "算式:10"
 },
 "e2c420d928d4bf8c": {
@@ -4748,7 +4858,7 @@
 },
 "e5b516c5a2dcb548": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.61,
+"sec": 0.47,
 "text": "算式:4"
 },
 "e67e2edc81e75ea8": {
@@ -4773,7 +4883,7 @@
 },
 "e789be2f7d3b3035": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.11,
+"sec": 0.85,
 "text": "算式:19"
 },
 "e7a2255c36a1149b": {
@@ -4793,7 +4903,7 @@
 },
 "e8e7df505b87d84d": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.45,
+"sec": 0.81,
 "text": "算式:乘以8"
 },
 "e8fcb8b7ad1d4e24": {
@@ -4803,7 +4913,7 @@
 },
 "e9ca6d1db69544fc": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.21,
+"sec": 1.23,
 "text": "算式:減13"
 },
 "e9cc9b880daf2f77": {
@@ -4873,12 +4983,12 @@
 },
 "eb97c4260910e9c8": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.69,
+"sec": 1.11,
 "text": "算式:加45"
 },
 "ec099cd47d7cfb9a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.31,
+"sec": 0.89,
 "text": "算式:33"
 },
 "ec7100ec1a015cd3": {
@@ -4903,7 +5013,7 @@
 },
 "ed53b94b712ead5f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.39,
+"sec": 0.93,
 "text": "算式:77"
 },
 "ed7eb95995fbb7e3": {
@@ -4915,6 +5025,11 @@
 "engine": "gemini-3.8-flash-tts/Achernar",
 "sec": 0.7,
 "text": "魚"
+},
+"ee5d29ddea97bbee": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 0.93,
+"text": "算式:99"
 },
 "ee6a993778ee9053": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4938,8 +5053,13 @@
 },
 "ef87014fe4c2f635": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.47,
+"sec": 1.25,
 "text": "算式:加103"
+},
+"ef8ca514308e9db7": {
+"engine": "gemini-3.8-flash-tts/Achernar",
+"sec": 1.07,
+"text": "算式:加50"
 },
 "efc9276f15f4b12f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
@@ -4958,7 +5078,7 @@
 },
 "f072dfacd6cf351f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.25,
+"sec": 1.01,
 "text": "算式:減54"
 },
 "f12cf35a42e5add8": {
@@ -5033,7 +5153,7 @@
 },
 "f3f4bf4a6dd4a454": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.21,
+"sec": 0.81,
 "text": "算式:36"
 },
 "f3fbe8f6ae12ddb6": {
@@ -5088,7 +5208,7 @@
 },
 "f6b939b71dceb3e4": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.07,
+"sec": 0.81,
 "text": "算式:27"
 },
 "f7177163c833dff4": {
@@ -5103,7 +5223,7 @@
 },
 "f7bc5cb45daf1e1e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.21,
+"sec": 0.83,
 "text": "算式:32"
 },
 "f7cf77a780fc61f3": {
@@ -5133,12 +5253,12 @@
 },
 "f90b1bafba4f8812": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.39,
+"sec": 1.23,
 "text": "算式:加61"
 },
 "f92365b9c0691759": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.05,
+"sec": 0.89,
 "text": "算式:80"
 },
 "f951103014023f24": {

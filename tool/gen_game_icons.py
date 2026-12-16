@@ -96,7 +96,7 @@ ICONS = [
     ("duration", "音的長短", "音樂", "A long ribbon-like musical note next to a short bouncy musical note"),
     ("sound_memory", "音波記憶", "音樂", "Colorful glowing sound wave lines coming out of a small speaker, with a light bulb"),
     ("tuning", "這首對嗎", "音樂", "A small toy xylophone with a mallet and a sparkle on one bar"),
-    ("direction", "音往哪裡走", "音樂", "A staircase of colorful musical notes stepping upward, with a little bird hopping up the steps"),
+    ("direction", "聲音往哪裡走", "音樂", "A staircase of colorful musical notes stepping upward, with a little bird hopping up the steps"),
     # 動腦
     ("find_same", "找一樣", "動腦", "Two identical cute ladybugs side by side with a magnifying glass"),
     ("whats_missing", "什麼不見了", "動腦", "A shy little monkey covering its eyes with its hands"),

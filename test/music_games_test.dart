@@ -46,7 +46,7 @@ void main() {
         q: dynamicsBank, v: false),
     (id: 'm_dur', title: '音的長短', intro: '長短', ch: durationChoices,
         q: durationBank, v: false),
-    (id: 'm_dir', title: '音往哪裡走', intro: '上下', ch: directionChoices,
+    (id: 'm_dir', title: '聲音往哪裡走', intro: '上下', ch: directionChoices,
         q: directionBank, v: true),
     (id: 'm_tune', title: '哪個音不對', intro: '對錯', ch: tuningChoices,
         q: tuningBank, v: false),

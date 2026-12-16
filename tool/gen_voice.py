@@ -111,7 +111,7 @@ STATIC = [
     # ===== 5-6 空間新遊戲（標題 + 指示）=====
     "轉轉看", "轉一轉，哪一個一樣？",
     # ===== 音樂領域聽辨新遊戲（標題 + 開場引導）=====
-    "高高低低", "快快慢慢", "大聲小聲", "音的長短", "音往哪裡走",
+    "高高低低", "快快慢慢", "大聲小聲", "音的長短", "聲音往哪裡走",
     "高高的聲音，點小鳥；低低的聲音，點大象！",
     "快快的聲音，點兔子；慢慢的聲音，點烏龜！",
     "大聲的，點獅子；小聲的，點老鼠！",
@@ -299,7 +299,7 @@ GEMINI_REPLACE = {"企企": "氣氣"}
 # 同樣的字加上引號把要強調的字框出來；雜湊仍用顯示字，聽寫比對只看漢字不受引號影響。
 GEMINI_PRONOUNCE = {
     "找出門": "找出「門」",
-    "音往哪裡走": "「音」往哪裡走",
+    "聲音往哪裡走": "聲音往哪裡走？",  # 不要加引號：被引號框住的字會被強調、拉長音
 }
 ENGINE_LOG = os.path.join(ROOT, "tool", "voice_engine.json")
 QA_FILE = os.path.join(ROOT, "build", "voice_qa.txt")
@@ -372,6 +372,8 @@ def transcribe(key: str, wav_bytes: bytes) -> str:
 def sound_key(t: str) -> str:
     """不分聲調的拼音串（聽寫常寫成同音字：加→家、減→件），用來比對念的內容對不對。"""
     from pypinyin import lazy_pinyin
+    for a, b in (("+", "加"), ("＋", "加"), ("-", "減"), ("－", "減"), ("×", "乘以"), ("=", "等於")):
+        t = t.replace(a, b)  # 聽寫有時會寫成「92+92等於多少」
     t = digits_to_zh(t)
     return " ".join(lazy_pinyin("".join(c for c in t if "\u4e00" <= c <= "\u9fff")))
 
@@ -415,7 +417,7 @@ def trim_and_pad(wav_bytes: bytes):
     return _finish(x, rate)
 
 
-def split3(wav_bytes: bytes):
+def split3(wav_bytes: bytes, min_gap: int = 12, min_ratio: float = 1.8):
     """把「A，加B，等於多少？」依兩個逗號停頓切成三段。
     回傳 ([(pcm, rate, 秒數) x3], 說明)；停頓不夠明顯（可能切錯位置）就回傳 (None, 原因)。"""
     import numpy as np
@@ -446,7 +448,7 @@ def split3(wav_bytes: bytes):
     third = gaps[2][0] if len(gaps) > 2 else 0
     info = f"停頓 {g1[0] * 0.02:.2f}/{g2[0] * 0.02:.2f}s，第三長 {third * 0.02:.2f}s"
     # 兩個逗號停頓都要 ≥0.24 秒，且明顯長過句中其他空隙，否則切點可能落在字中間
-    if min(g1[0], g2[0]) < 12 or min(g1[0], g2[0]) < third * 1.8:
+    if min(g1[0], g2[0]) < min_gap or min(g1[0], g2[0]) < third * min_ratio:
         return None, "停頓不夠明顯（" + info + "）"
     m_head, m_tail = int(rate * 0.02), int(rate * 0.03)
     out = []

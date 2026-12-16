@@ -613,14 +613,14 @@ final List<GameDef> gameRegistry = <GameDef>[
   ),
   GameDef(
     id: 'direction_56',
-    title: '音往哪裡走',
+    title: '聲音往哪裡走',
     emoji: '↕️', // 與「音波記憶」🎶 區隔；上下箭頭直接點出「音高方向」
 
     domain: Domain.music,
     ageBands: _age56,
     builder: (_) => ListenChooseGame(
       gameId: 'direction_56',
-      title: '音往哪裡走',
+      title: '聲音往哪裡走',
       intro: '聲音往上爬，點上面的箭頭；往下溜，點下面的箭頭！',
       choices: directionChoices,
       questions: directionBank,

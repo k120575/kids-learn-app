@@ -10,7 +10,7 @@
 
 產出（每組多個變體）：
   高高低低 :  tone_hi1..4（高）          / tone_lo1..4（低，差約兩個八度）
-  音往哪裡走: tone_up1..4（低→高）       / tone_down1..4（高→低）
+  聲音往哪裡走: tone_up1..4（低→高）       / tone_down1..4（高→低）
   快快慢慢 :  tone_fast1..4（密集）       / tone_slow1..4（疏落）
   大聲小聲 :  tone_loud1..3（大）         / tone_soft1..3（同音高、小聲）★不正規化
   音的長短 :  tone_long1..4（長音 ta）    / tone_short1..4（兩個短音 ti-ti）
@@ -18,7 +18,7 @@
 
 hard 變體（適性難度「挑戰」階用，檔名 *_h*）：對比縮小但仍可辨——
   高高低低 :  tone_hi_h / tone_lo_h（差約一個八度，非兩個）
-  音往哪裡走: tone_up_h / tone_down_h（音程縮到 3~4 個半音）
+  聲音往哪裡走: tone_up_h / tone_down_h（音程縮到 3~4 個半音）
   快快慢慢 :  tone_fast_h / tone_slow_h（速度差 ~1.9:1，非 3.3:1）
   大聲小聲 :  tone_loud_h / tone_soft_h（差 ~6dB，非 ~13dB）★同組共用縮放
   音的長短 :  tone_long_h / tone_short_h（長音較短、短音較拖）
@@ -320,7 +320,7 @@ def build_clips():
     for i, nm in enumerate(["E4", "F4", "G4"], 1):
         clips[f"tone_lo_h{i}"] = (single(nm), True)
 
-    # 音往哪裡走（低→高 / 高→低）
+    # 聲音往哪裡走（低→高 / 高→低）
     for i, (a, b) in enumerate(
             [("C5", "C6"), ("G4", "D5"), ("E4", "B4"), ("F4", "F5")], 1):
         clips[f"tone_up{i}"] = (seq(a, b), True)
