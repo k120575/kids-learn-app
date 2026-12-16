@@ -117,10 +117,15 @@ class _ZhuyinMatchGameState extends State<ZhuyinMatchGame> {
         c.matched = true;
         _sel = null;
       });
-      AudioService.instance.speak(c.sound); // 念這個注音的讀音
-      if (_cards.every((_Card x) => x.matched)) {
+      if (!_cards.every((_Card x) => x.matched)) {
+        AudioService.instance.speak(c.sound); // 念這個注音的讀音
+      } else {
         _lock = true;
-        await Future<void>.delayed(const Duration(milliseconds: 650));
+        // 最後一組：等讀音念完再進完成畫面，否則會被「全部完成」切掉。
+        await AudioService.instance.speakPaced(
+          c.sound,
+          const Duration(milliseconds: 650),
+        );
         if (!mounted) return;
         AudioService.instance.correct();
         await _finish();

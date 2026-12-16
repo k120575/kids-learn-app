@@ -156,8 +156,10 @@ class _WhatsMissingGameState extends State<WhatsMissingGame> {
     for (int i = 0; i < _items.length; i++) {
       if (!mounted) return;
       setState(() => _nameIdx = i);
-      AudioService.instance.speak(_names[_items[i]] ?? '');
-      await Future<void>.delayed(const Duration(milliseconds: 1400));
+      await AudioService.instance.speakPaced(
+        _names[_items[i]] ?? '',
+        const Duration(milliseconds: 1400),
+      );
     }
     if (!mounted) return;
     setState(() => _nameIdx = -1);

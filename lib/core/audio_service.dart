@@ -290,8 +290,12 @@ class AudioService with WidgetsBindingObserver {
   /// 避免第一句題目/提示蓋掉關卡名稱。用於每個遊戲「進場後的第一句」。
   Future<void> speakAfterVoice(String text) async {
     final int epoch = _stopEpoch;
+    final Completer<void>? waited = _voiceGate;
     await waitUntilVoiceIdle();
     if (epoch != _stopEpoch) return; // 等待期間玩家已離開關卡 → 不再念
+    // 等待期間已經開始念別的話（玩家提早作答）→ 這句引導語過時了，不要插進去切斷它。
+    final Completer<void>? now = _voiceGate;
+    if (now != null && !now.isCompleted && !identical(now, waited)) return;
     await speak(text);
   }
 
@@ -374,7 +378,10 @@ class AudioService with WidgetsBindingObserver {
       _openVoiceGate();
       try {
         await _voice.stop();
-        await _voice.setSource(_asset('voice/$key.mp3')); // 等載入完成
+        // 等載入完成；網路太慢就放棄這段，不讓遊戲卡住。
+        await _voice
+            .setSource(_asset('voice/$key.mp3'))
+            .timeout(const Duration(seconds: 4));
         final Duration? d = await _voice.getDuration();
         await _voice.resume();
         if (d != null) {

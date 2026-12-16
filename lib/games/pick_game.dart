@@ -297,7 +297,9 @@ class _PickGameState extends State<PickGame> {
       title: widget.title,
       current: _i,
       total: _rounds.length,
-      onReplay: _speakGated,
+      onReplay: () {
+        if (!_speaking && !_lock) _speakGated();
+      },
       child: Stack(
         children: <Widget>[
           FitBox(

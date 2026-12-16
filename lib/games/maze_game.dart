@@ -129,8 +129,10 @@ class _MazeGameState extends State<MazeGame> {
     final (int, int) g = _maze.find('G');
     if (_r == g.$1 && _c == g.$2) {
       _lock = true;
-      AudioService.instance.speak('你走到了！');
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await AudioService.instance.speakPaced(
+        '你走到了！',
+        const Duration(milliseconds: 1000),
+      );
       if (!mounted) return;
       if (_i < _levels.length - 1) {
         setState(() {

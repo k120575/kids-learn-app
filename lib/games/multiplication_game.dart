@@ -45,7 +45,7 @@ class _MultiplicationGameState extends State<MultiplicationGame> {
   final Random _rng = Random();
   late _Q _q;
   int _i = 0;
-  bool _lock = false;
+  bool _lock = true; // 一進關就鎖住（連念關卡名稱的時間也算），題目念完才開放作答
   bool _success = false;
   int _mistakes = 0;
   late int _level;
@@ -71,9 +71,10 @@ class _MultiplicationGameState extends State<MultiplicationGame> {
   /// 逐字念算式：「三 乘以 五 等於多少？」（沿用加減法的分段念法）。
   Future<void> _readQuestion() async {
     final AudioService a = AudioService.instance;
+    // 要在等待之前就鎖：否則關卡名稱還在念時就能點答案，跟後面的念題互相打斷。
+    setState(() => _lock = true);
     await a.waitUntilVoiceIdle(); // 先讓關卡名稱念完，再開始念算式
     if (!mounted) return; // 等待時若已離開關卡，別再念題（避免退出後仍念到結束）
-    setState(() => _lock = true);
     // 三段念法：「7」＋「乘以8」＋「等於多少？」。
     // 片段是從完整句子的錄音切下來的，接起來比舊的四段自然；音檔還沒錄到就退回舊念法。
     final List<String> parts = <String>[
@@ -151,8 +152,7 @@ class _MultiplicationGameState extends State<MultiplicationGame> {
         setState(() {
           _i++;
           _q = _gen();
-          _lock = false;
-          _success = false;
+          _success = false; // _lock 維持鎖住，由 _readQuestion 念完後解開
           _wrong.clear();
         });
         _readQuestion();
@@ -168,7 +168,6 @@ class _MultiplicationGameState extends State<MultiplicationGame> {
             _i = 0;
             _mistakes = 0;
             _q = _gen();
-            _lock = false;
             _success = false;
             _wrong.clear();
           });
@@ -190,7 +189,10 @@ class _MultiplicationGameState extends State<MultiplicationGame> {
       title: widget.title,
       current: _i,
       total: widget.rounds,
-      onReplay: _readQuestion,
+      // 念題中／答對轉場中不重念，避免兩輪念題疊在一起。
+      onReplay: () {
+        if (!_lock) _readQuestion();
+      },
       child: Stack(
         children: <Widget>[
           // 星星陣列＋算式＋選項總高會超過手機橫向可用高度（大題目在平板也會），

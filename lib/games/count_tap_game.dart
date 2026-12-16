@@ -120,8 +120,13 @@ class _CountTapGameState extends State<CountTapGame> {
       // 等鼓勵音效，再唸「一共 N 個！」幫孩子把數量說出來。
       await Future<void>.delayed(const Duration(milliseconds: 800));
       if (!mounted) return;
-      AudioService.instance.speak('一共 ${_round.count} 個！');
-      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      // 等整句念完再換題（句子長度隨數字不同，固定秒數會把「十二個」切掉）。
+      await AudioService.instance.speakPaced(
+        '一共 ${_round.count} 個！',
+        const Duration(milliseconds: 1200),
+      );
+      if (!mounted) return;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
       if (!mounted) return;
       if (_i < _rounds.length - 1) {
         setState(() {

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:kids_learn_app/content/lang45_levels.dart';
 import 'package:kids_learn_app/core/progress_store.dart';
+import 'package:kids_learn_app/games/arithmetic_game.dart';
 import 'package:kids_learn_app/games/find_same_game.dart';
 import 'package:kids_learn_app/games/multiplication_game.dart';
 import 'package:kids_learn_app/games/symmetry_game.dart';
@@ -54,6 +55,13 @@ void main() {
         );
         expect(tester.takeException(), isNull);
       }
+    });
+
+    testWidgets('加減法 挑戰難度在 $label 不溢出', (WidgetTester tester) async {
+      const String id = 'rwd_arithmetic';
+      await forceChallenge(id);
+      await pumpAt(tester, size, const ArithmeticGame(gameId: id, title: '加減法'));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('對稱鏡像 挑戰難度（6×3）在 $label 不溢出', (WidgetTester tester) async {
