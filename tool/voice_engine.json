@@ -6,7 +6,7 @@
 },
 "0093c6eac0bbde38": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.35,
+"sec": 1.33,
 "text": "算式:加53"
 },
 "00d3c51e31489140": {
@@ -156,7 +156,7 @@
 },
 "071dfd2dc44657c3": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.91,
+"sec": 0.71,
 "text": "算式:加5"
 },
 "072b030ba126b2f4": {
@@ -361,7 +361,7 @@
 },
 "122f580a25a0b358": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.59,
+"sec": 0.53,
 "text": "算式:7"
 },
 "129d88a685c089ee": {
@@ -476,7 +476,7 @@
 },
 "16f87064efdf1c38": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.11,
+"sec": 0.67,
 "text": "算式:25"
 },
 "17466036f9f4da8e": {
@@ -491,7 +491,7 @@
 },
 "17d945046081203a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.91,
+"sec": 0.79,
 "text": "算式:加100"
 },
 "17e62166fc8586df": {
@@ -581,7 +581,7 @@
 },
 "1b5bd450b2c3165d": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.17,
+"sec": 0.81,
 "text": "算式:85"
 },
 "1b754d9d0d7ffd03": {
@@ -1246,7 +1246,7 @@
 },
 "3d56c908b7b8237e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.57,
+"sec": 1.17,
 "text": "算式:加87"
 },
 "3db81303224d8fb8": {
@@ -1361,7 +1361,7 @@
 },
 "4361ff2fb22d8d02": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.43,
+"sec": 1.13,
 "text": "算式:減33"
 },
 "43899f98ad93ca7c": {
@@ -1421,7 +1421,7 @@
 },
 "46286d5c6ca4cf6a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.57,
+"sec": 1.15,
 "text": "算式:減86"
 },
 "462c3298d95ded15": {
@@ -1456,7 +1456,7 @@
 },
 "47248ff2ab0820d8": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.31,
+"sec": 1.07,
 "text": "算式:減106"
 },
 "475cbfd9c3626d34": {
@@ -1571,7 +1571,7 @@
 },
 "4c26375693f90523": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.49,
+"sec": 0.99,
 "text": "算式:加25"
 },
 "4c33f0b5d4422734": {
@@ -1876,7 +1876,7 @@
 },
 "5a40e98b6f44b103": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.11,
+"sec": 0.95,
 "text": "算式:減22"
 },
 "5a443dd6a1f80be5": {
@@ -1956,7 +1956,7 @@
 },
 "5ee0603be0a2d630": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.57,
+"sec": 1.01,
 "text": "算式:加83"
 },
 "5f024c07f43cd10f": {
@@ -2161,7 +2161,7 @@
 },
 "691d6fc6b5fd6d4e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.55,
+"sec": 1.15,
 "text": "算式:減83"
 },
 "6956ec935fcf148d": {
@@ -2461,7 +2461,7 @@
 },
 "75ab4e70ee90e082": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.53,
+"sec": 1.15,
 "text": "算式:減45"
 },
 "7624da6a47cb603e": {
@@ -2562,7 +2562,7 @@
 },
 "7afab5c7736c185a": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.59,
+"sec": 0.85,
 "text": "算式:減18"
 },
 "7beac431db68980a": {
@@ -2607,7 +2607,7 @@
 },
 "7c4bbc4387c02d9e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.29,
+"sec": 1.19,
 "text": "算式:減87"
 },
 "7c9d27cce2a33b8e": {
@@ -2667,7 +2667,7 @@
 },
 "7f048d3a4137ad63": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.11,
+"sec": 0.99,
 "text": "算式:87"
 },
 "7f39f8317fbdb198": {
@@ -2747,7 +2747,7 @@
 },
 "82981fc0adbdf9a7": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.17,
+"sec": 0.95,
 "text": "算式:86"
 },
 "831d5cdb38287c40": {
@@ -3207,7 +3207,7 @@
 },
 "996bbd3941a73fe9": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.53,
+"sec": 1.15,
 "text": "算式:加106"
 },
 "996eb826d02beb55": {
@@ -3402,7 +3402,7 @@
 },
 "a35224b0dedf46f4": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.81,
+"sec": 0.63,
 "text": "算式:加8"
 },
 "a3f390d88e4c41f2": {
@@ -3422,7 +3422,7 @@
 },
 "a4bd5c5423cf5294": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 0.99,
+"sec": 0.69,
 "text": "算式:加7"
 },
 "a4ebbc57eefc6e41": {
@@ -3672,7 +3672,7 @@
 },
 "ae36ece0b2fc5163": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.39,
+"sec": 1.09,
 "text": "算式:減93"
 },
 "ae9290a5afea9657": {
@@ -3937,7 +3937,7 @@
 },
 "bb1aebfa3cd18e8e": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.15,
+"sec": 0.89,
 "text": "算式:加40"
 },
 "bb2148a43a8dd440": {
@@ -3962,7 +3962,7 @@
 },
 "bcbc5ee605458e7f": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.63,
+"sec": 1.41,
 "text": "算式:減109"
 },
 "bd6872c66907ee73": {
@@ -4027,7 +4027,7 @@
 },
 "c030307847f6af11": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.55,
+"sec": 0.91,
 "text": "算式:加20"
 },
 "c040467a26c5e6f8": {
@@ -4548,7 +4548,7 @@
 },
 "d652c7555bbf5500": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.07,
+"sec": 0.63,
 "text": "算式:20"
 },
 "d67d8ab4f4c10bf2": {
@@ -4613,7 +4613,7 @@
 },
 "d950648c7ccaaafb": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.33,
+"sec": 1.37,
 "text": "算式:減105"
 },
 "d985f6cdd0a5b353": {
@@ -4803,7 +4803,7 @@
 },
 "e3447696f2507262": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.69,
+"sec": 1.43,
 "text": "算式:減108"
 },
 "e344e1839cd311ce": {
@@ -4873,7 +4873,7 @@
 },
 "e6b88ec3a5a0f188": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.31,
+"sec": 0.91,
 "text": "算式:乘以5"
 },
 "e75b124e1a6f79b9": {
@@ -5138,7 +5138,7 @@
 },
 "f396e408d070eac7": {
 "engine": "gemini-3.8-flash-tts/Achernar",
-"sec": 1.53,
+"sec": 1.03,
 "text": "算式:加86"
 },
 "f3ba9792fb35d025": {
