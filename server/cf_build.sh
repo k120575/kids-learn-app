@@ -17,4 +17,8 @@ export PATH="$HOME/flutter/bin:$PATH"
 
 flutter --version
 flutter pub get
+# 音檔網址的內容雜湊：每次部署都重算，換過音檔不會漏更新。
+dart run tool/gen_audio_versions.dart
 flutter build web --release --no-wasm-dry-run
+# Flutter 會自動產生含 App 版本號的 version.json，網站用不到，不對外公開。
+rm -f build/web/version.json

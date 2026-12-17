@@ -73,7 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(fontSize: context.s(20)),
                   ),
                   trailing: Text(
-                    '${_store.totalStars()} ⭐',
+                    '${_store.earnedTotal} ⭐',
                     style: TextStyle(
                       fontSize: context.s(22),
                       fontWeight: FontWeight.bold,

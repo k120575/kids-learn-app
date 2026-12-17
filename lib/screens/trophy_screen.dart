@@ -96,6 +96,15 @@ class TrophyScreen extends StatelessWidget {
                                   ),
                               ],
                             ),
+                            SizedBox(height: context.s(4)),
+                            // 達成條件（以下一級的門檻說明；已滿級則顯示金牌條件）
+                            Text(
+                              achievementGoal(a.metric, nextThreshold),
+                              style: TextStyle(
+                                fontSize: context.s(15),
+                                color: const Color(0xFF555555),
+                              ),
+                            ),
                             SizedBox(height: context.s(6)),
                             ClipRRect(
                               borderRadius: BorderRadius.circular(6),
@@ -111,8 +120,15 @@ class TrophyScreen extends StatelessWidget {
                             SizedBox(height: context.s(4)),
                             Text(
                               maxed
-                                  ? '已達最高級！（$value）'
-                                  : '$value / $nextThreshold　→ ${kTierNames[tier + 1]}牌',
+                                  ? '已達最高級！（目前 $value）'
+                                  : '目前 $value / $nextThreshold，達成拿${kTierNames[tier + 1]}牌',
+                              style: TextStyle(
+                                fontSize: context.s(13),
+                                color: const Color(0xFF888888),
+                              ),
+                            ),
+                            Text(
+                              '門檻：銅 ${a.tiers[0]}・銀 ${a.tiers[1]}・金 ${a.tiers[2]}',
                               style: TextStyle(
                                 fontSize: context.s(13),
                                 color: const Color(0xFF888888),

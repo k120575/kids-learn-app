@@ -36,6 +36,18 @@ class Achievement {
   }
 }
 
+/// 把成就條件寫成看得懂的一句話（獎盃櫃顯示用），[n] 為該級門檻。
+String achievementGoal(AchMetric metric, int n) => switch (metric) {
+  AchMetric.domainsPlayed => '玩過 $n 個領域（語文、邏輯數學、空間、音樂、動腦）',
+  AchMetric.gamesThreeStar => '在 $n 個不同的關卡拿到 3 顆星',
+  AchMetric.earnedTotal => '累積拿到 $n 顆星星（花掉的也算）',
+  AchMetric.toysCount => '用扭蛋機收集 $n 種不同的玩具',
+  AchMetric.streakBest => '連續 $n 天打開來玩',
+  AchMetric.gamesPlayed => '玩完 $n 個不同的關卡',
+  AchMetric.legendaryToys => '用扭蛋機收集 $n 種「傳說」玩具',
+  AchMetric.rareToys => '用扭蛋機收集 $n 種「稀有」或「傳說」玩具',
+};
+
 const List<String> kTierNames = <String>['', '銅', '銀', '金'];
 const List<int> kTierColors = <int>[
   0xFF9E9E9E,
@@ -44,6 +56,9 @@ const List<int> kTierColors = <int>[
   0xFFFFC107,
 ];
 
+/// 門檻原則：關卡數類不可超過單一年齡層的關卡數（最少 15 關），
+/// 孩子不必跨年齡層就拿得到金牌；星星／玩具類以每天玩 3 場、扭蛋 15 星估算，
+/// 金牌最久約 4 個月。改扭蛋價格或關卡數時要一起檢查。
 const List<Achievement> achievements = <Achievement>[
   Achievement(
     id: 'explorer',
@@ -71,7 +86,7 @@ const List<Achievement> achievements = <Achievement>[
     name: '玩具收藏家',
     emoji: '🧸',
     metric: AchMetric.toysCount,
-    tiers: <int>[10, 30, 60],
+    tiers: <int>[5, 15, 30],
   ),
   Achievement(
     id: 'daily_star',
@@ -85,48 +100,48 @@ const List<Achievement> achievements = <Achievement>[
     name: '遊戲達人',
     emoji: '🎮',
     metric: AchMetric.gamesPlayed,
-    tiers: <int>[3, 8, 16],
+    tiers: <int>[3, 8, 15],
   ),
   Achievement(
     id: 'legend_hunter',
     name: '傳說獵人',
     emoji: '🐉',
     metric: AchMetric.legendaryToys,
-    tiers: <int>[1, 3, 6],
+    tiers: <int>[1, 2, 4],
   ),
   Achievement(
     id: 'rare_collector',
     name: '稀有收藏家',
     emoji: '💠',
     metric: AchMetric.rareToys,
-    tiers: <int>[5, 15, 25],
+    tiers: <int>[3, 8, 15],
   ),
   Achievement(
     id: 'star_tycoon',
     name: '星星大富翁',
     emoji: '🤑',
     metric: AchMetric.earnedTotal,
-    tiers: <int>[1000, 2500, 5000],
+    tiers: <int>[600, 1000, 1500],
   ),
   Achievement(
     id: 'perfect_master',
     name: '完美大師',
     emoji: '💯',
     metric: AchMetric.gamesThreeStar,
-    tiers: <int>[15, 22, 29],
+    tiers: <int>[11, 13, 15],
   ),
   Achievement(
     id: 'streak_master',
     name: '毅力之星',
     emoji: '📅',
     metric: AchMetric.streakBest,
-    tiers: <int>[30, 60, 100],
+    tiers: <int>[21, 30, 45],
   ),
   Achievement(
     id: 'collection_king',
     name: '圖鑑之王',
     emoji: '📚',
     metric: AchMetric.toysCount,
-    tiers: <int>[45, 55, 65],
+    tiers: <int>[35, 45, 55],
   ),
 ];

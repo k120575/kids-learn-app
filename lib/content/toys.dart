@@ -95,7 +95,7 @@ const List<Toy> toyPool = <Toy>[
 ];
 
 /// 每抽花費的星星數。
-const int kGachaCost = 50;
+const int kGachaCost = 15;
 
 /// 抽到重複時退還的星星數。
 const int kDuplicateRefund = 5;

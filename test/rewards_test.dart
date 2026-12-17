@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:kids_learn_app/content/achievements.dart';
+import 'package:kids_learn_app/content/registry.dart';
 import 'package:kids_learn_app/content/toys.dart';
 import 'package:kids_learn_app/core/progress_store.dart';
 import 'package:kids_learn_app/core/rewards.dart';
+import 'package:kids_learn_app/models/age_band.dart';
+import 'package:kids_learn_app/models/game_def.dart';
 
 void main() {
   final ProgressStore store = ProgressStore.instance;
@@ -57,5 +61,19 @@ void main() {
     final int afterFirst = store.balance;
     await store.dailyCheckIn(); // 同一天再簽不重複發
     expect(store.balance, afterFirst);
+  });
+
+  test('成就：關卡數類的金牌，只玩任一個年齡層也拿得到', () {
+    for (final AgeBand band in AgeBand.values) {
+      final int count = gameRegistry
+          .where((GameDef g) => g.ageBands.contains(band))
+          .length;
+      for (final Achievement a in achievements) {
+        if (a.metric == AchMetric.gamesPlayed ||
+            a.metric == AchMetric.gamesThreeStar) {
+          expect(a.tiers.last, lessThanOrEqualTo(count), reason: a.name);
+        }
+      }
+    }
   });
 }

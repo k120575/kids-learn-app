@@ -7,7 +7,9 @@ import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:http/http.dart' as http;
 
+import '../content/audio_versions.dart';
 import '../content/voice_manifest.dart';
 import 'progress_store.dart';
 import 'widgets/penguin.dart';
@@ -159,7 +161,22 @@ class AudioService with WidgetsBindingObserver {
   /// （切回頁籤後背景音樂回不來、重複的語音/音效全部靜音）。
   /// 走網址就完全不經過 AudioCache；瀏覽器自己會快取檔案。
   Source _asset(String path) =>
-      kIsWeb ? UrlSource('assets/assets/$path') : AssetSource(path);
+      kIsWeb ? UrlSource(webAudioUrl(path)) : AssetSource(path);
+
+  /// 網頁版音檔網址，後面接「檔案內容的雜湊」：音檔重錄後網址就變，
+  /// 瀏覽器不會再拿快取裡的舊音檔；沒改的音檔照樣用快取。
+  @visibleForTesting
+  static String webAudioUrl(String path) =>
+      'assets/assets/$path?v=${audioVersions[path] ?? '0'}';
+
+  /// 先下載到瀏覽器快取。網址必須和播放時完全相同，才用得到同一份快取。
+  static Future<void> _fetchWebAudio(String asset) async {
+    final String path = asset.substring('assets/'.length);
+    final http.Response r = await http.get(
+      Uri.base.resolve(webAudioUrl(path)),
+    );
+    if (r.statusCode != 200) throw Exception('音檔下載失敗 ${r.statusCode}');
+  }
 
   String _key(String text) =>
       md5.convert(utf8.encode(text)).toString().substring(0, 16);
@@ -412,7 +429,7 @@ class AudioService with WidgetsBindingObserver {
         rethrow;
       }
       await _voice
-          .setSource(UrlSource('assets/assets/voice/$key.mp3?retry=1'))
+          .setSource(UrlSource('${webAudioUrl('voice/$key.mp3')}&retry=1'))
           .timeout(limit);
     }
   }
@@ -432,7 +449,7 @@ class AudioService with WidgetsBindingObserver {
     if (!_enabled) return true;
     final Future<void> Function(String)? fetch =
         debugVoiceFetcher ??
-        (kIsWeb ? (String a) async => rootBundle.load(a) : null);
+        (kIsWeb ? _fetchWebAudio : null);
     if (fetch == null) return true;
     Future<bool> one(String key) async {
       if (_preloaded.contains(key)) return true;
