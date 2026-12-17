@@ -4,7 +4,7 @@ import '../content/access_policy.dart';
 import '../content/game_icons.dart';
 import '../content/registry.dart';
 import '../core/audio_service.dart';
-import '../core/parent_gate.dart';
+// import '../core/parent_gate.dart'; // 恢復家長鎖時一起取消註解（見 _onLockedTap）
 import '../core/progress_store.dart';
 import '../core/responsive.dart';
 import '../core/theme.dart';
@@ -125,13 +125,15 @@ class _GameListScreenState extends State<GameListScreen> {
     if (mounted) setState(() {}); // 回來刷新星星
   }
 
-  /// 鎖住的關卡：給點觸感 → 家長鎖 → 通過才帶到付費牆。孩子單點不會誤入購買。
+  /// 鎖住的關卡：給點觸感 → 帶到付費牆。
   // TODO(billing): 可加一句「請爸爸媽媽幫你解鎖喔」語音；需先在 gen_voice.py
   //   登錄該台詞並重烤，否則 speak() 對未烤台詞會靜音（見 docs/PLAN_billing_sync.md）。
   Future<void> _onLockedTap(GameDef g) async {
     AudioService.instance.tap();
-    final bool pass = await showParentGate(context);
-    if (!mounted || !pass) return;
+    // 暫時停用鎖住關卡的家長鎖（Kevin 2026-12-17）。
+    // 要恢復：取消下面兩行與檔案開頭 import 的註解。打包 Android 送 Play 前必須恢復。
+    // final bool pass = await showParentGate(context);
+    // if (!mounted || !pass) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const PaywallScreen()),
     );
