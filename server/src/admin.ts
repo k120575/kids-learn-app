@@ -11,7 +11,8 @@
 
 import { currentUser } from './auth.ts'
 import { checkMacValue, ecpayBase, getOrder, type OrderRow } from './ecpay.ts'
-import { json, nowIso, readJson, str, writeAllowed, type D1Db, type Env } from './util.ts'
+import { notifyRefunded } from './refund.ts'
+import { json, nowIso, readJson, str, writeAllowed, type Ctx, type D1Db, type Env } from './util.ts'
 
 const notFound = () => new Response('Not Found', { status: 404 })
 
@@ -25,14 +26,15 @@ async function audit(db: D1Db, adminId: string, action: string, target: string, 
     .bind(adminId, action, target, detail, nowIso()).run()
 }
 
-/** GET /api/admin/orders — 最近 200 筆訂單（含買家 email） */
+/** GET /api/admin/orders — 最近 200 筆訂單（含買家 email），待退款的排最前面 */
 export async function handleAdminOrders(request: Request, env: Env): Promise<Response> {
   const admin = await adminUser(request, env)
   if (!admin) return notFound()
   const rows = await env.DB!.prepare(
     'SELECT o.trade_no, o.amount, o.status, o.payment_type, o.ecpay_trade_no, o.simulate_paid, ' +
     'o.rtn_code, o.rtn_msg, o.paid_at, o.refunded_at, o.created_at, u.email ' +
-    'FROM orders o LEFT JOIN users u ON u.id = o.user_id ORDER BY o.created_at DESC LIMIT 200').all()
+    'FROM orders o LEFT JOIN users u ON u.id = o.user_id ' +
+    "ORDER BY (o.status = 'refund_requested') DESC, o.created_at DESC LIMIT 200").all()
   return json(200, { orders: rows.results })
 }
 
@@ -116,7 +118,7 @@ async function markRefunded(db: D1Db, order: OrderRow): Promise<void> {
  * 一般：呼叫綠界退款，成功後訂單標記已退款並撤銷解鎖。
  * manual=true：不呼叫綠界（已在綠界後台退過款），只做標記與撤銷。
  */
-export async function handleAdminRefund(request: Request, env: Env): Promise<Response> {
+export async function handleAdminRefund(request: Request, env: Env, ctx: Ctx): Promise<Response> {
   const admin = await adminUser(request, env)
   if (!admin) return notFound()
   if (!writeAllowed(request)) return json(403, { error: '僅接受本站頁面的請求' })
@@ -126,7 +128,7 @@ export async function handleAdminRefund(request: Request, env: Env): Promise<Res
   const order = tradeNo ? await getOrder(env.DB!, tradeNo) : null
   if (!order) return json(404, { error: '查無此訂單' })
   if (order.status === 'refunded') return json(409, { error: '這筆訂單已經退款過了' })
-  if (order.status !== 'paid') return json(409, { error: '這筆訂單尚未付款，無法退款' })
+  if (order.status !== 'paid' && order.status !== 'refund_requested') return json(409, { error: '這筆訂單尚未付款，無法退款' })
 
   // 測試環境的模擬付款沒有真的扣款，不需要也無法向綠界退款
   const skipEcpay = manual || order.simulate_paid === 1
@@ -137,7 +139,7 @@ export async function handleAdminRefund(request: Request, env: Env): Promise<Res
     }
     if (!env.ECPAY_CREDIT_CHECK_CODE || !order.gwsr || !order.ecpay_trade_no) {
       return json(409, {
-        error: '缺少自動退款所需資料（商家檢查碼或授權單號）。請先在綠界廠商後台退款，再用「僅撤銷解鎖」。',
+        error: '缺少自動退款所需資料（商家檢查碼或授權單號）。請先在綠界廠商後台退款，再按「已在綠界退完」。',
         needManual: true,
       })
     }
@@ -154,6 +156,7 @@ export async function handleAdminRefund(request: Request, env: Env): Promise<Res
   await markRefunded(env.DB!, order)
   const mode = manual ? 'manual' : order.simulate_paid === 1 ? 'simulated' : `ecpay:${actions.join('+')}`
   await audit(env.DB!, admin.id, 'refund', tradeNo, mode)
+  ctx.waitUntil(notifyRefunded(env, order))
   return json(200, { ok: true, mode })
 }
 
@@ -167,29 +170,34 @@ body{font-family:system-ui,sans-serif;margin:24px;color:#222}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left;white-space:nowrap}
 button{padding:4px 10px;margin-right:6px;cursor:pointer}
-.paid{color:#1b7f3b}.refunded{color:#b3261e}.pending{color:#888}
+.paid{color:#1b7f3b}.refunded{color:#b3261e}.pending{color:#888}.refund_requested{color:#b45f06;font-weight:bold}
+tr.todo{background:#fff4e0}
 #msg{margin:12px 0;min-height:1.5em;color:#b3261e}
 </style></head><body>
-<h1>訂單管理</h1><div id="msg"></div>
+<h1>訂單管理</h1><p id="todo"></p><div id="msg"></div>
 <table><thead><tr><th>建立時間</th><th>訂單編號</th><th>Email</th><th>金額</th><th>狀態</th><th>付款時間</th><th>操作</th></tr></thead>
 <tbody id="rows"></tbody></table>
 <script>
 const msg = document.getElementById('msg'), rows = document.getElementById('rows');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const label = {pending:'未付款',paid:'已付款',refund_requested:'待退款',refunded:'已退款'};
+const time = s => s ? new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
 async function load() {
   const r = await fetch('/api/admin/orders');
   if (!r.ok) { msg.textContent = '沒有權限，或尚未登入管理員帳號。'; return; }
   const { orders } = await r.json();
-  rows.innerHTML = orders.map(o => '<tr><td>' + esc(o.created_at.slice(0,16).replace('T',' ')) + '</td><td>' + esc(o.trade_no) +
-    (o.simulate_paid ? '（模擬）' : '') + '</td><td>' + esc(o.email || '（帳號已刪除）') + '</td><td>' + esc(o.amount) +
-    '</td><td class="' + esc(o.status) + '">' + esc(o.status) + '</td><td>' + esc((o.paid_at||'').slice(0,16).replace('T',' ')) + '</td><td>' +
-    (o.status === 'paid' ? '<button data-no="' + esc(o.trade_no) + '">退款</button><button data-no="' + esc(o.trade_no) + '" data-manual="1">僅撤銷解鎖</button>' : '') +
+  const todo = orders.filter(o => o.status === 'refund_requested').length;
+  document.getElementById('todo').textContent = todo ? '有 ' + todo + ' 筆待退款：先到綠界後台「信用卡收單 → 交易查詢/退刷」退刷，再回來按「已在綠界退完」。' : '目前沒有待退款。';
+  rows.innerHTML = orders.map(o => '<tr' + (o.status === 'refund_requested' ? ' class="todo"' : '') + '><td>' + esc(time(o.created_at)) + '</td><td>' + esc(o.trade_no) +
+    (o.simulate_paid ? '（模擬）' : '') + (o.ecpay_trade_no ? '<br><small>綠界 ' + esc(o.ecpay_trade_no) + '</small>' : '') + '</td><td>' + esc(o.email || '（帳號已刪除）') + '</td><td>' + esc(o.amount) +
+    '</td><td class="' + esc(o.status) + '">' + esc(label[o.status] || o.status) + '</td><td>' + esc(time(o.paid_at)) + '</td><td>' +
+    (o.status === 'paid' || o.status === 'refund_requested' ? '<button data-no="' + esc(o.trade_no) + '" data-manual="1">已在綠界退完</button><button data-no="' + esc(o.trade_no) + '">自動向綠界退款</button>' : '') +
     '</td></tr>').join('');
 }
 rows.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const manual = b.dataset.manual === '1';
-  if (!confirm(manual ? '確定只撤銷解鎖？（請確認已在綠界後台完成退款）' : '確定向綠界退款並撤銷解鎖？')) return;
+  if (!confirm(manual ? '確定已在綠界後台退刷完成？訂單會標為已退款、撤銷解鎖，並寄信通知買家。' : '確定向綠界退款並撤銷解鎖？')) return;
   b.disabled = true; msg.textContent = '處理中…';
   const r = await fetch('/api/admin/refund', { method: 'POST', headers: {'Content-Type':'application/json'},
     body: JSON.stringify({ tradeNo: b.dataset.no, manual }) });

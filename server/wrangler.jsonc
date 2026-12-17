@@ -10,7 +10,9 @@
   "keep_vars": true,
   "assets": {
     "directory": "../build/web",
-    "run_worker_first": ["/api/*", "/admin"]
+    "binding": "ASSETS",
+    // 首頁也先進 Worker，才能把舊的 workers.dev 網址轉到正式網址；語音、圖片等其他檔案照舊直接出。
+    "run_worker_first": ["/", "/index.html", "/api/*", "/admin"]
   },
   // 正式 D1（2026-12-05 建立，亞太區）。本地 wrangler dev 用本機 SQLite，不會碰到它。
   "d1_databases": [

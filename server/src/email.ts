@@ -46,3 +46,46 @@ export function codeEmailHtml(code: string, purpose: 'register' | 'reset', minut
     <p style="color:#777;font-size:12px;margin-top:24px">若這不是你發起的操作，請忽略本信，帳號不會有任何變動。</p>
   </div>`
 }
+
+// ───────── 退款通知 ─────────
+
+const esc = (s: string): string =>
+  s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+
+function letter(paragraphs: string[], footer: string): string {
+  return `
+  <div style="font-family:sans-serif;max-width:480px;margin:0 auto;color:#2b2b2b">
+    <h2 style="color:#1976D2">寶貝學習樂園</h2>
+    ${paragraphs.map(p => `<p>${p}</p>`).join('\n    ')}
+    <p style="color:#777;font-size:12px;margin-top:24px">${footer}</p>
+  </div>`
+}
+
+const askUs = (contact: string) => `有問題請來信 ${esc(contact)}（本信由系統寄出，請勿直接回覆）。`
+
+export function refundRequestEmailHtml(tradeNo: string, amount: number, contact: string): string {
+  return letter([
+    '我們已收到你的退款申請，完整版已先停用，孩子的進度和星星都會保留。',
+    `訂單編號：${esc(tradeNo)}<br>退款金額：NT$${amount}`,
+    '款項會退回原本付款的信用卡，退款完成後會再寄信通知你。',
+  ], askUs(contact))
+}
+
+export function refundDoneEmailHtml(tradeNo: string, amount: number, contact: string): string {
+  return letter([
+    '你的退款已經處理完成。',
+    `訂單編號：${esc(tradeNo)}<br>退款金額：NT$${amount}`,
+    '款項會退回原本付款的信用卡，實際入帳時間依發卡銀行為準。',
+  ], askUs(contact))
+}
+
+export function refundRequestAdminEmailHtml(
+  tradeNo: string, ecpayTradeNo: string, amount: number, buyer: string, adminUrl: string,
+): string {
+  return letter([
+    '有一筆新的退款申請，解鎖已自動撤銷。',
+    `訂單編號：${esc(tradeNo)}<br>綠界交易編號：${esc(ecpayTradeNo)}<br>金額：NT$${amount}<br>買家：${esc(buyer)}`,
+    '1. 到綠界廠商後台「信用卡收單 → 交易查詢/退刷」完成退刷。',
+    `2. 回 <a href="${esc(adminUrl)}">管理頁</a> 按「已在綠界退完」，系統會寄信通知買家。`,
+  ], '這封信只寄給管理員。')
+}

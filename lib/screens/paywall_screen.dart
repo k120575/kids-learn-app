@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../backend_setup.dart';
+import '../content/support_info.dart';
 import '../core/entitlement_service.dart';
 import '../core/responsive.dart';
 import '../core/theme.dart';
@@ -13,7 +14,10 @@ import '../core/widgets/game_scaffold.dart';
 /// 進到這頁前一定已通過 parent gate（鎖關卡點擊 / 設定頁入口），所以可直接對家長顯示價格。
 /// 文案對「家長」講價值，不對孩子做誘導。一次買斷、非訂閱、不自動扣款是台灣家長的信任賣點。
 class PaywallScreen extends StatefulWidget {
-  const PaywallScreen({super.key});
+  const PaywallScreen({super.key, this.showWebTerms = kIsWeb});
+
+  /// 顯示退款、收款與聯絡說明。只有網頁版（綠界收款）要；Android 由 Google Play 收款與退款。
+  final bool showWebTerms;
 
   @override
   State<PaywallScreen> createState() => _PaywallScreenState();
@@ -148,12 +152,29 @@ class _PaywallScreenState extends State<PaywallScreen> {
       child: FitBox(
         child: SizedBox(
           width: context.s(820),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Expanded(child: buy),
-              SizedBox(width: context.s(40)),
-              Expanded(child: benefits),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Expanded(child: buy),
+                  SizedBox(width: context.s(40)),
+                  Expanded(child: benefits),
+                ],
+              ),
+              if (widget.showWebTerms) ...<Widget>[
+                SizedBox(height: context.s(Sizes.gap)),
+                SelectableText(
+                  kWebPurchaseTerms,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: context.s(15),
+                    height: 1.5,
+                    color: const Color(0xFF5D4037),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -25,12 +25,36 @@ class BackendException implements Exception {
   String toString() => 'BackendException($status, $message)';
 }
 
+/// 網頁購買的退款狀態（`/api/me` 的 refund 欄位；不能退也沒在退時整個是 null）。
+class RefundInfo {
+  const RefundInfo({required this.requested, required this.amount, this.until});
+
+  /// true＝已申請、處理中；false＝現在可以申請。
+  final bool requested;
+  final int amount;
+
+  /// 可申請的最後一天（台灣日期 YYYY-MM-DD）；處理中時為 null。
+  final String? until;
+
+  static RefundInfo? parse(Object? raw) {
+    if (raw is! Map) return null;
+    final Object? state = raw['state'];
+    if (state != 'available' && state != 'requested') return null;
+    return RefundInfo(
+      requested: state == 'requested',
+      amount: (raw['amount'] as num?)?.toInt() ?? 0,
+      until: raw['until'] as String?,
+    );
+  }
+}
+
 /// `/api/me` 的結果。[email] 為 null＝未登入。
 class BackendMe {
-  const BackendMe({this.email, this.entitled = false});
+  const BackendMe({this.email, this.entitled = false, this.refund});
 
   final String? email;
   final bool entitled;
+  final RefundInfo? refund;
 
   bool get signedIn => email != null;
 }
@@ -177,6 +201,7 @@ class BackendClient {
     return BackendMe(
       email: user['email'] as String?,
       entitled: data['entitled'] == true,
+      refund: RefundInfo.parse(data['refund']),
     );
   }
 
@@ -293,6 +318,11 @@ class BackendClient {
         '${e.key}': '${e.value}',
     };
     return EcpayCheckout(d['action'] as String, params);
+  }
+
+  /// 申請退款（付款後 7 天內、每帳號一次）。成功後後端立刻撤銷解鎖。
+  Future<void> requestRefund() async {
+    await _send('POST', '/api/refund/request');
   }
 
   /// Android：把 Play 購買憑證掛到帳號上。回傳後端是否確認已購買。

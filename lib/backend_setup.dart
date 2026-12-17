@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'content/access_policy.dart';
+import 'content/support_info.dart';
 import 'core/backend/backend_client.dart';
 import 'core/backend/backend_cloud_gateway.dart';
 import 'core/backend/backend_purchase_gateway.dart';
@@ -110,7 +111,7 @@ void handleWebReturn() {
   final String? message = switch (paid) {
     '1' => '付款完成，完整版已解鎖，謝謝你！🎉',
     '0' => '付款沒有完成，沒有扣款。需要時可以再試一次。',
-    'err' => '付款結果確認失敗。若已扣款，重新整理後仍未解鎖請與我們聯絡。',
+    'err' => '付款結果確認失敗。若已扣款，重新整理後仍未解鎖請來信 $kContactEmail',
     _ => authErr != null ? 'Google 登入沒有完成，請再試一次' : null,
   };
   if (message == null) return;

@@ -5,6 +5,7 @@
 // 安全：session token／驗證碼只存 SHA-256 雜湊；密碼 PBKDF2-SHA256；寫入端點驗來源（util.writeAllowed）。
 
 import { codeEmailHtml, sendEmail } from './email.ts'
+import { refundState } from './refund.ts'
 import {
   EMAIL_RE, b64url, b64urlDecode, bearerToken, clientIp, getCookie, json, maskEmail, nowIso,
   randomToken, readJson, setCookie, sha256Hex, str, throttleClear, throttleHit, timingSafeEq,
@@ -330,6 +331,7 @@ export async function handleMe(request: Request, env: Env): Promise<Response> {
       isAdmin: user.is_admin === 1,
     },
     entitled: await isEntitled(env, user),
+    refund: await refundState(env, user),
   })
 }
 

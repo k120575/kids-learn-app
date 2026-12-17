@@ -19,7 +19,7 @@ import { json, nowIso, writeAllowed, type D1Db, type Env } from './util.ts'
 export const FULL_UNLOCK_PRICE = 350
 
 export interface OrderRow {
-  trade_no: string; user_id: string | null; amount: number; status: 'pending' | 'paid' | 'refunded'
+  trade_no: string; user_id: string | null; amount: number; status: 'pending' | 'paid' | 'refund_requested' | 'refunded'
   ecpay_trade_no: string | null; gwsr: string | null; payment_type: string | null
   rtn_code: string | null; rtn_msg: string | null; simulate_paid: number
   paid_at: string | null; refunded_at: string | null; created_at: string; updated_at: string

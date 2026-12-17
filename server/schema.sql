@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS orders (
   trade_no       TEXT PRIMARY KEY,            -- MerchantTradeNo
   user_id        TEXT,
   amount         INTEGER NOT NULL,
-  status         TEXT NOT NULL,               -- pending | paid | refunded
+  status         TEXT NOT NULL,               -- pending | paid | refund_requested（家長已申請、待退刷）| refunded
   ecpay_trade_no TEXT,
   gwsr           TEXT,                        -- 信用卡授權單號（退款查詢要用）
   payment_type   TEXT,

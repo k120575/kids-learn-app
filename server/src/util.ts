@@ -18,6 +18,8 @@ export const NOOP_CTX: Ctx = { waitUntil: () => {} }
 
 export interface Env {
   DB?: D1Db
+  /** 靜態檔（Flutter 網頁版），wrangler.jsonc assets.binding */
+  ASSETS?: { fetch(request: Request): Promise<Response> }
   // Google 登入
   GOOGLE_CLIENT_ID?: string
   GOOGLE_CLIENT_SECRET?: string

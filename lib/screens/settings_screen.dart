@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../content/access_policy.dart';
+import '../content/support_info.dart';
 import '../core/audio_service.dart';
 import '../core/backend/backend_client.dart';
 import '../core/entitlement_service.dart';
@@ -29,6 +30,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     // 自動同步在背景跑：狀態／上次儲存時間變了要跟著更新畫面。
     SyncService.instance.addListener(_onSyncChanged);
+    _loadRefund();
+  }
+
+  /// 網頁購買的退款狀態；沒買過、過期、查不到都是 null（不顯示）。
+  RefundInfo? _refund;
+  bool _refundBusy = false;
+
+  Future<void> _loadRefund() async {
+    if (!BackendClient.instance.configured) return;
+    RefundInfo? info;
+    try {
+      info = (await BackendClient.instance.me()).refund;
+    } catch (_) {
+      return; // 連不上：維持現狀
+    }
+    if (mounted) setState(() => _refund = info);
   }
 
   @override
@@ -343,6 +360,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             subtitle: Text(sub),
           ),
+          if (_refund != null) _buildRefundRow(context, _refund!),
           Padding(
             padding: EdgeInsets.fromLTRB(
               context.s(16),
@@ -368,6 +386,72 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildRefundRow(BuildContext context, RefundInfo r) {
+    return ListTile(
+      leading: Icon(
+        Icons.receipt_long_rounded,
+        color: const Color(0xFF1E88E5),
+        size: context.s(32),
+      ),
+      title: Text(
+        r.requested ? '退款處理中' : '完整版 NT\$${r.amount}',
+        style: TextStyle(fontSize: context.s(18)),
+      ),
+      subtitle: Text(
+        r.requested
+            ? '已收到申請，退款完成會寄信通知。\n有問題請來信 $kContactEmail'
+            : '退款申請期限：${r.until ?? ''}（含當天）',
+      ),
+      trailing: r.requested
+          ? null
+          : TextButton(
+              onPressed: _refundBusy ? null : _requestRefund,
+              child: const Text('申請退款'),
+            ),
+    );
+  }
+
+  Future<void> _requestRefund() async {
+    final bool? yes = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: const Text('申請退款？'),
+        content: Text(
+          'NT\$${_refund?.amount ?? ''} 會退回原本付款的信用卡。\n'
+          '送出後，完整版會立刻鎖上；孩子的進度和星星會保留。\n'
+          '每個帳號只能自助申請一次，送出後無法取消。',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('確定退款', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (!(yes ?? false) || !mounted) return;
+    setState(() => _refundBusy = true);
+    String message = '已收到退款申請，完成後會寄信通知你';
+    try {
+      await BackendClient.instance.requestRefund();
+      await EntitlementService.instance.restore(); // 重新對帳：立刻上鎖
+    } on BackendException catch (e) {
+      message = e.message;
+    } catch (_) {
+      message = '連線發生問題，請稍後再試';
+    }
+    await _loadRefund();
+    if (!mounted) return;
+    setState(() => _refundBusy = false);
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// 登出：先把還沒送出的進度存到帳號，再登出。這台裝置上的進度保留。
@@ -475,6 +559,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _enableSync() async {
     final bool ok = await SyncService.instance.enable();
+    if (ok) await _loadRefund();
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context)
@@ -555,9 +640,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (BuildContext context) => AlertDialog(
         title: const Text('刪除帳號？'),
-        content: const Text(
+        content: Text(
           '帳號、雲端上的進度備份都會永久刪除，無法復原。\n'
           '用這個帳號在網頁買的完整版也會一併失效。\n'
+          '${(_refund != null && !_refund!.requested) ? '要退款的話，請先按「申請退款」再刪除帳號。\n' : ''}'
           '這台裝置上的進度會保留。',
         ),
         actions: <Widget>[
