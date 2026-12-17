@@ -290,10 +290,11 @@ class _HomeAgeSelectScreenState extends State<HomeAgeSelectScreen> {
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () async {
-                    final bool ok = await showParentGate(context);
-                    if (ok && mounted) {
-                      await _push(const SettingsScreen());
-                    }
+                    // 暫時停用設定入口的家長鎖（Kevin 2026-12-17）。
+                    // 要恢復：取消下面兩行註解。打包 Android 送 Play 前必須恢復。
+                    // final bool ok = await showParentGate(context);
+                    // if (!ok || !mounted) return;
+                    await _push(const SettingsScreen());
                   },
                   child: Padding(
                     padding: EdgeInsets.all(context.s(10)),

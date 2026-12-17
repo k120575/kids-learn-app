@@ -34,6 +34,11 @@ export interface Env {
   ECPAY_ENV?: string
   /** 商家檢查碼（廠商後台 → 信用卡收單 → 信用卡授權資訊），退款前查詢交易狀態要用 */
   ECPAY_CREDIT_CHECK_CODE?: string
+  /**
+   * VIP 信箱：登入後直接視為已購買完整版。多個用逗號、分號、空白或換行分隔，不分大小寫。
+   * 在 CF 後台設定，不可寫進程式碼或 wrangler.jsonc（repo 是公開的）。
+   */
+  VIP_EMAILS?: string
   // Google Play 購買驗證
   PLAY_PACKAGE_NAME?: string
   PLAY_SERVICE_ACCOUNT_JSON?: string

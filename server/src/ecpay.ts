@@ -126,7 +126,7 @@ export async function handleOrderCreate(request: Request, env: Env): Promise<Res
   if (err) return json(500, { error: err })
   const user = await currentUser(request, env)
   if (!user) return json(401, { error: '請先登入再購買' })
-  if (await isEntitled(env.DB!, user.id)) return json(409, { error: '這個帳號已經擁有完整版', alreadyOwned: true })
+  if (await isEntitled(env, user)) return json(409, { error: '這個帳號已經擁有完整版', alreadyOwned: true })
 
   const tradeNo = newTradeNo()
   const now = nowIso()

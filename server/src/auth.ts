@@ -81,9 +81,17 @@ export async function currentUser(request: Request, env: Env): Promise<UserRow |
   return row
 }
 
-export async function isEntitled(db: D1Db, userId: string): Promise<boolean> {
-  const row = await db.prepare(
-    'SELECT 1 AS x FROM entitlements WHERE user_id = ? AND revoked_at IS NULL LIMIT 1').bind(userId).first()
+/** 在 VIP 名單內（整個信箱完全相符才算）。登入信箱都驗證過，冒用不了別人的信箱。 */
+export function isVip(env: Env, email: string): boolean {
+  const list = (env.VIP_EMAILS ?? '').toLowerCase().split(/[\s,;，；、]+/).filter(Boolean)
+  return list.includes(email.toLowerCase())
+}
+
+/** 有完整版權限：VIP 名單，或有未撤銷的購買紀錄。 */
+export async function isEntitled(env: Env, user: UserRow): Promise<boolean> {
+  if (isVip(env, user.email)) return true
+  const row = await env.DB!.prepare(
+    'SELECT 1 AS x FROM entitlements WHERE user_id = ? AND revoked_at IS NULL LIMIT 1').bind(user.id).first()
   return row !== null
 }
 
@@ -321,7 +329,7 @@ export async function handleMe(request: Request, env: Env): Promise<Response> {
       hasPassword: user.password_hash !== null, hasGoogle: user.google_sub !== null,
       isAdmin: user.is_admin === 1,
     },
-    entitled: await isEntitled(env.DB, user.id),
+    entitled: await isEntitled(env, user),
   })
 }
 

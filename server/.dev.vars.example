@@ -17,3 +17,6 @@ DEV_SHOW_CODE=1
 
 # Google Play 購買驗證（服務帳戶 JSON 整段貼成一行）
 # PLAY_SERVICE_ACCOUNT_JSON=
+
+# VIP 信箱：登入後直接視為已購買（多個用逗號分隔）。正式環境在 CF 後台設，不可寫進版控。
+# VIP_EMAILS=
